@@ -4824,6 +4824,336 @@
   .fc-modal .bf button:disabled { background: #E9EEF5; color: #9AA9BC; border-color: #E9EEF5; cursor: not-allowed; }
   @media (max-width: 1100px) { .fc-body { grid-template-columns: minmax(0, 1fr); overflow: auto; } .fc-card { min-height: 360px; } }
   @media (max-width: 760px) { .fc-top .sub { display: none; } .fc-body { padding: 10px; } .fc-flds { grid-template-columns: 1fr; } .fc-fld.w2 { grid-column: 1; } }
+
+  /* ===== v340 手機版員工清單（使用者 261203 看過示意回「可以」）=====
+     只在 900px 以下出現（手機、平板直放）：選單收進 ☰ 抽屜、篩選收進底部面板＋可拿掉的小標籤、表格改卡片、
+     常用按鈕固定在底部（其他在「更多」）、詳細與編輯整頁、按鈕至少 44px、輸入字至少 16px。桌面版不變。 */
+  @media (min-width: 901px) { .m-only { display: none !important; } }
+  #formPage [hidden], #editModalOverlay [hidden], #empModal [hidden] { display: none !important; }
+  @media (max-width: 900px) {
+    #formPage .tab-switcher, #panel-list .list-toolbar, #panel-list .search-bar,
+    #tableScrollHint, #panel-list .emp-table-wrapper { display: none !important; }
+    #formPage button, #formPage input, #formPage select { font-family: inherit; }
+    .m-menu { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-card); color: var(--navy); font-size: 20px; flex-shrink: 0; cursor: pointer; }
+    .form-back { min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
+    #panel-list .list-header { flex-wrap: wrap; gap: 2px 10px; }
+    #empPostingNote { margin-left: 0 !important; }
+    .m-search { display: flex; gap: 8px; margin: 6px 0; padding: 4px 6px 0 0; }
+    .m-search input { flex: 1; min-width: 0; height: 44px; font-size: 16px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg-card); color: var(--text-main); }
+    .m-fbtn { position: relative; height: 44px; min-width: 76px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg-card); color: var(--navy); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .m-fbtn .m-n { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+    .m-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+    .m-chip { display: inline-flex; align-items: center; height: 44px; padding-left: 14px; border-radius: 22px; background: rgba(26,95,173,0.10); color: var(--navy); font-size: 14px; }
+    .m-chip button { width: 44px; height: 44px; border: 0; background: none; color: var(--navy); font-size: 15px; cursor: pointer; }
+    .m-cards { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 8px calc(84px + env(safe-area-inset-bottom)); }
+    .m-card { display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px 10px 14px; margin-bottom: 8px; cursor: pointer; }
+    .m-card.vis { border-style: dashed; }
+    .m-main { flex: 1; min-width: 0; }
+    .m-l1 { display: flex; align-items: baseline; gap: 8px; }
+    .m-l1 b { font-size: 17px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-id { font-size: 13px; color: var(--gold-deep); font-family: "Inter", sans-serif; white-space: nowrap; }
+    .m-st { margin-left: auto; flex-shrink: 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .m-st.ok { color: #3A7D5A; } .m-st.out { color: var(--rust); } .m-st.mid { color: var(--slate); }
+    .m-l2 { font-size: 14px; color: var(--text-main); margin-top: 3px; overflow-wrap: anywhere; }
+    .m-l3 { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .m-tag { font-size: 13px; color: #8a5200; margin-top: 4px; }
+    .m-act { flex-shrink: 0; min-width: 64px; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-card); color: var(--gold-deep); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .m-empty { padding: 40px 12px; text-align: center; color: var(--text-soft); font-size: 14px; }
+    .m-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; display: flex; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--bg-card); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(10,30,80,0.08); }
+    .m-btn { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-card); color: var(--navy); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .m-btn.pri { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .m-btn.danger { color: #A02828; border-color: rgba(160,40,40,0.4); background: #fff; }
+    .m-bar .m-btn { flex: 1; padding: 0 6px; white-space: nowrap; }
+    .m-bar .m-btn.pri { flex: 1.4; }
+    .m-sheet-bg, .m-drawer-bg { position: fixed; inset: 0; z-index: 180; background: rgba(10,30,80,0.35); }
+    .m-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 190; max-height: 85dvh; display: flex; flex-direction: column; background: var(--bg-card); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 30px rgba(10,30,80,0.2); }
+    .m-sheet-head, .m-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--line-soft); font-size: 16px; color: var(--navy); }
+    .m-x { width: 44px; height: 44px; border: 0; background: none; color: var(--text-soft); font-size: 18px; cursor: pointer; }
+    .m-sheet-body { padding: 4px 16px 14px; overflow-y: auto; }
+    .m-lab { margin: 12px 0 6px; font-size: 13px; color: var(--text-muted); }
+    .m-seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .m-seg button { height: 44px; border: 0; border-left: 1px solid var(--line); background: var(--bg-card); color: var(--navy); font-size: 15px; cursor: pointer; }
+    .m-seg button:first-child { border-left: 0; }
+    .m-seg button.on { background: var(--navy); color: #fff; font-weight: 700; }
+    .m-sel { width: 100%; height: 44px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-size: 16px; }
+    .m-sheet-foot { display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); }
+    .m-sheet-foot .m-btn { flex: 1; }
+    .m-item { display: block; width: 100%; min-height: 52px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; text-align: left; font-size: 16px; color: var(--navy); cursor: pointer; }
+    #mMoreList { padding-bottom: env(safe-area-inset-bottom); }
+    .m-drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 190; width: min(300px, 84vw); overflow-y: auto; background: var(--bg-card); box-shadow: 4px 0 24px rgba(10,30,80,0.2); }
+    .m-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 16px; border: 0; background: none; text-align: left; font-size: 16px; color: var(--navy); cursor: pointer; }
+    .m-nav.on { background: rgba(26,95,173,0.10); font-weight: 700; }
+    .m-arw { font-size: 22px; line-height: 1; }
+    .m-sub button { display: block; width: 100%; min-height: 48px; padding: 0 16px 0 36px; border: 0; background: none; text-align: left; font-size: 15px; color: var(--text-main); cursor: pointer; }
+    .m-sep { height: 1px; margin: 6px 0; background: var(--line-soft); }
+    /* 詳細資料、編輯員工：整頁、單欄、按鈕固定在最底 */
+    #empModal .modal { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+    #empModal .modal-footer { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+    #empModal .modal-footer .btn { min-height: 44px; min-width: 88px; font-size: 15px; }
+    #empModal .modal-close { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    #editModalOverlay { align-items: stretch; }
+    #editModalOverlay .edit-modal { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+    #editModalOverlay .edit-modal-header { padding: 6px 6px 6px 14px; gap: 6px; }
+    #editModalOverlay .edit-modal-header .btn, #editModalOverlay .edit-modal-header span[onclick] { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    #editModalOverlay .edit-modal-body { padding: 12px 14px; }
+    #editModalOverlay .edit-modal-grid { grid-template-columns: 1fr; }
+    #editModalOverlay input:not([type=checkbox]):not([type=radio]), #editModalOverlay select, #editModalOverlay textarea { font-size: 16px !important; min-height: 44px; }
+    #editModalOverlay .edit-modal-footer { flex-wrap: wrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+    #editModalOverlay .edit-modal-footer .btn { min-height: 44px; font-size: 15px; }
+    #mEditDel { order: 3; width: 100%; }
+  }
+  /* 平板（700～900px）：卡片排兩欄、底部面板置中 */
+  @media (min-width: 700px) and (max-width: 900px) {
+    .m-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+    .m-card { margin-bottom: 0; }
+    .m-empty { grid-column: 1 / -1; }
+    .m-sheet { left: 50%; right: auto; width: 560px; transform: translateX(-50%); }
+  }
+  /* ===== v341 手機版第二批（使用者 261203「先做前三組」）=====
+     只在 900px 以下：大廳、廠區分佈首頁、逐筆建檔、批次匯入、人力戰情看板的按鈕至少 44px、輸入字至少 16px；
+     逐筆建檔的「清除表單／儲存並新增」固定在畫面最下面。桌面版不變。 */
+  @media (max-width: 900px) {
+    /* 大廳：右上改密碼、登入、修改密碼、登出；宣導影片清單 */
+    .synchub-logout { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .synchub-video-item { min-height: 44px; display: flex; align-items: center; }
+    /* 廠區分佈首頁：返回 SyncHub、戰情看板、放大縮小重設、色彩設定 */
+    button[onclick="goBackToSyncHub()"] { min-height: 44px; }
+    .map-btn { width: 44px !important; height: 44px !important; }
+    .map-btn.dash-entry-btn { width: auto !important; }
+    .map-legend-config { display: inline-flex; align-items: center; min-height: 44px; }
+    /* 逐筆建檔 */
+    #formPage .field-input, #formPage .field-select { font-size: 16px !important; min-height: 44px; }
+    #panel-single { padding-bottom: 0 !important; }
+    #formPage .form-actions { position: sticky; bottom: 0; z-index: 5; background: var(--bg-card); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 8px; box-shadow: 0 -6px 8px -6px rgba(0,0,0,0.18); }
+    #formPage .form-actions .btn, #formPage #panel-batch .btn, #formPage #panel-batch .btn-danger { min-height: 44px; }
+    /* 人力戰情看板 */
+    .dv3-it { min-height: 44px; }
+    .dv3-sel { font-size: 16px !important; min-height: 44px; }
+    .dv3-pills button, .dv3-btn { min-height: 44px; }
+  }
+  /* ===== v341-1 手機實機修正（使用者 261203 手機截圖「沒有做好」：整頁被放大、左右被切掉）=====
+     原因：登入頁工號、密碼框字級＝var(--u)*1.167，390 寬只有 12.7px；iPhone 點到小於 16px 的輸入框會自動放大整頁、登入後不縮回。
+     改：900px 以下所有輸入框、下拉、多行文字一律 16px；另補 V341 漏掉的可點元素（廠區列表每列、管理工具與選單、調整順序、登入鈕與連結、編輯頁的規則說明／加入紀事／加入職務異動）至少 44px；
+     廠區列表框加高（原 32vh 只看得到 4 列）；廠區分佈右上按鈕群可換行（768 寬加上管理工具會超出右邊 36px）。桌面版不變。 */
+  @media (max-width: 900px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea { font-size: 16px !important; }
+    .auth-btn { min-height: 44px; }
+    .auth-admin a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .bu-panel { max-height: 55vh; }
+    .bu-factory-row { min-height: 44px; }
+    .fac-sort-btn { min-height: 44px; padding: 0 12px; }
+    #mapBtnMgmt { height: 44px !important; }
+    #mgmtDropdown button { min-height: 44px; }
+    .map-header, .map-controls { flex-wrap: wrap; row-gap: 8px; }
+    #editModalOverlay .btn { min-height: 44px; }
+    #editModalOverlay a[onclick] { min-height: 44px; display: inline-flex; align-items: center; }
+  }
+
+  /* ===== v341-2 大廳右上兩顆鈕等寬（使用者 261203 手機截圖「這邊可以改一樣寬度 好看一點」）=====
+     900px 以下：改密碼／登入、修改密碼／登出 同一排兩顆一樣寬（以字級為單位，跟著螢幕等比）。桌面版不變。 */
+  @media (max-width: 900px) {
+    .synchub-logout { min-width: 8.4em; }
+  }
+  /* v341-2 地圖區精簡（使用者 261203「這個地方應該要把按鈕收起來或是改小，空間讓給下面地圖」；管理工具選單在手機被切掉）：
+     900px 以下拿掉英文小標、標題與戰情看板／管理工具排成一列；放大／縮小鈕收起來（地圖本來就能兩指縮放、單指拖曳），只留「⟲ 重設」疊在地圖右上角；
+     管理工具選單改成從畫面底部滑出、可捲動，不再被地圖框切掉。 */
+  @media (max-width: 900px) {
+    .map-eyebrow { display: none !important; }
+    .map-header { flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; position: relative; gap: 8px; }
+    .map-title-block { flex: 0 0 auto; }
+    .map-controls { flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; margin-left: auto; }
+    .map-controls-actions { flex-wrap: nowrap !important; }
+    .map-controls-actions .map-btn.dash-entry-btn, #mapBtnMgmt { min-width: 0 !important; padding: 0 10px !important; }
+    #zoomIn, #zoomOut { display: none !important; }
+    .map-controls-zoom { position: absolute; top: calc(100% + 8px); right: 8px; z-index: 5; }
+    .map-panel { animation-fill-mode: backwards !important; }   /* 淡入動畫播完不留位移，選單才會固定在整個畫面底部、不被廠區列表蓋住 */
+    #mgmtDropdown { position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; max-height: 70vh; overflow-y: auto; border-radius: 14px 14px 0 0 !important; z-index: 400; box-shadow: 0 -8px 24px rgba(0,0,0,0.25) !important; padding-bottom: env(safe-area-inset-bottom); }
+  }
+
+  /* ===== v341-3 管理工具各頁手機版（使用者 261203 手機截圖「其他頁面也請一起調整手機版」：系統資料授權、欄位權限右邊被切掉）=====
+     只在 900px 以下：OMS 角色權限、系統資料授權（含批量加入）、宣導影片管理、系統清單管理、廠區變動控制、欄位權限、異動紀錄、
+     歸屬回原廠區、派駐規則說明、資料缺漏、資料異常。
+     ① 表格改成一列一張卡片（每格前面標欄名，程式 omsMAdminCards 從表頭抄過來），不再靠左右滑；只有打勾的格子兩兩並排。
+     ② 標題列、篩選列可換行，輸入框與下拉拉寬；按鈕、下拉、輸入框至少 44px 高。桌面版不變。 */
+  @media (max-width: 900px) {
+    /* 標題列 */
+    .users-header, .log-page-header, .fc-top { flex-wrap: wrap !important; row-gap: 8px; padding: 10px 12px !important; }
+    .log-page-header > * { flex-shrink: 1; }
+    .users-header > span:not(.users-title):not([id]), .log-page-header > span:not(.log-page-title):not([id]) { flex: 1 1 100%; margin-left: 0 !important; order: 9; white-space: normal; }
+    .users-header > div, #fpOverlay > div:first-child { flex-wrap: wrap; }
+    #fpOverlay > div:first-child { padding: 10px 12px !important; row-gap: 6px; }
+    #fpOverlay > div:first-child > span:last-child { flex: 1 1 100%; }
+    #fpOverlay > div:nth-child(2) { padding: 0 10px !important; margin: 12px auto !important; }
+    .users-body { padding: 12px 10px !important; }
+    /* 系統資料授權：單筆加入一整列、搜尋框拉寬 */
+    #systemAccessPage .users-header > div:last-child { flex: 1 1 100%; }
+    #systemAccessPage .users-header > div:last-child > span { flex: 1 1 100%; }
+    #saAddFactory, #saAddDept { flex: 1 1 40%; min-width: 0; }
+    #systemAccessPage .users-header > div:last-child > div { flex: 1 1 100%; width: auto !important; }
+    /* 整頁一起捲（標題列跟著捲上去），表格卡片才有空間；不再是標題固定、下面小框自己捲 */
+    .users-page, .log-page { overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+    .users-page > .users-body, .log-page-body { flex: none !important; overflow: visible !important; display: block !important; }
+    .users-table-wrapper { overflow: visible !important; }
+    /* 篩選列：下拉兩個一排、文字框整列 */
+    .users-filter, .log-filter-bar, .fc-filters, #systemAccessPage .users-body > div:nth-child(2) { gap: 8px !important; }
+    .fc-filters > select { flex: 1 1 calc(100% - 4.5em) !important; }   /* 「事業群」「國家」「狀態」字和下拉同一排 */
+    :is(.users-filter, .log-filter-bar, .fc-filters, #systemAccessPage .users-body > div:nth-child(2)) > select { flex: 1 1 calc(50% - 8px); min-width: 0; width: auto !important; }
+    :is(.users-filter, .log-filter-bar, #systemAccessPage .users-body > div:nth-child(2)) > input[type=text] { flex: 1 1 100%; width: auto !important; min-width: 0; }
+    #saFltSystem { flex: 1 1 100%; flex-wrap: wrap; row-gap: 6px; }
+    :is(.users-filter, .log-filter-bar, #systemAccessPage .users-body > div:nth-child(2)) > span[id$="Count"] { margin-left: auto; }
+    /* 按鈕、下拉、輸入框至少 44px */
+    :is(#usersPage, #systemAccessPage, #hubVideoMgmtPage, #sysListMgmtPage, #facCtrlPage, #fpOverlay, #logPage, #rehomeModal, #postingRulesModal, #missingModalOverlay, #anomalyModalOverlay, #saBatchOverlay, #userModalOverlay, .fc-modal)
+      :is(button, select, input:not([type=checkbox]):not([type=radio]):not([type=file]), summary, a, span[onclick], .edit-modal-close) { min-height: 44px; }
+    :is(#usersPage, #systemAccessPage, #hubVideoMgmtPage, #sysListMgmtPage, #facCtrlPage, #fpOverlay, #logPage, #rehomeModal, #postingRulesModal, #missingModalOverlay, #anomalyModalOverlay, #saBatchOverlay, #userModalOverlay)
+      :is(a, span[onclick]) { display: inline-flex; align-items: center; }
+    :is(#usersPage, #logPage) summary { display: flex; align-items: center; }
+    :is(#rehomeModal, #postingRulesModal) .edit-modal-header > span[onclick] { min-width: 44px; justify-content: center; }
+    :is(#usersPage, #systemAccessPage, #hubVideoMgmtPage, #sysListMgmtPage, #facCtrlPage, #fpOverlay, #logPage, #rehomeModal, #postingRulesModal, #missingModalOverlay, #anomalyModalOverlay, #saBatchOverlay, #userModalOverlay)
+      input[type=checkbox] { width: 22px; height: 22px; }
+    .sa-col-resizer { display: none !important; }
+    .fc-tg { width: 52px; height: 30px; min-height: 30px !important; }
+    .fc-tg:after { width: 26px; height: 26px; }
+    .fc-tg.on:after { left: 24px; }
+    .fc-tg::before { content: ''; position: absolute; inset: -7px -4px; }   /* 開關看起來 30px 高，手指點得到的範圍放大到 44px */
+    #userModalOverlay .user-modal { width: calc(100vw - 16px) !important; max-width: none !important; }
+    #userModalOverlay [class$="-body"] { overflow-y: auto; }
+    /* 彈出視窗：佔滿寬、可捲動 */
+    :is(#rehomeModal, #postingRulesModal) .edit-modal, #saBatchOverlay .user-modal, :is(#missingModalOverlay, #anomalyModalOverlay) .log-modal { width: calc(100vw - 16px) !important; max-width: none !important; max-height: 92vh; }
+    :is(#rehomeModal, #postingRulesModal, #saBatchOverlay, #missingModalOverlay, #anomalyModalOverlay) [class$="-body"] { overflow-x: hidden; overflow-y: auto; }
+    #saBatchOverlay .edit-modal-body > div:first-child > div { flex: 1 1 100%; }
+    #saBatchOverlay select { width: 100%; min-width: 0 !important; }
+    #saBatchEmpList > label { flex-wrap: wrap; min-height: 44px; row-gap: 2px; }
+    #saBatchEmpList > label > span:nth-of-type(n+3) { width: auto !important; }
+    :is(#missingModalOverlay, #anomalyModalOverlay) .edit-modal-close { min-width: 44px; }
+    /* 表格→卡片 */
+    table.m-ct { display: block !important; width: 100% !important; min-width: 0 !important; table-layout: auto !important; border: none !important; }
+    table.m-ct > thead, table.m-ct > colgroup, table.m-ct tr.m-ct-h { display: none !important; }
+    table.m-ct > tbody { display: block !important; }
+    table.m-ct > tbody > tr { display: flex !important; flex-wrap: wrap; column-gap: 12px; background: #fff; border: 1px solid #D6DEEA; border-radius: 10px; padding: 6px 12px; margin: 0 0 10px; }
+    table.m-ct > tbody > tr > td { display: block !important; flex: 1 1 100%; position: relative !important; padding: 7px 0 !important; border: none !important; white-space: normal !important; text-align: left !important;
+      width: auto !important; max-width: none !important; min-width: 0 !important; overflow: visible !important; box-shadow: none !important; word-break: break-word; line-height: 1.5; }
+    table.m-ct > tbody > tr > td > * { max-width: 100%; }
+    /* 欄名固定在左邊一條、內容照一般排字（不用彈性排版，格子裡的文字和小標籤才不會被拆成一欄一欄） */
+    table.m-ct > tbody > tr > td[data-ml] { padding-left: 7em !important; min-height: 2.4em; }
+    table.m-ct > tbody > tr > td[data-ml]::before { content: attr(data-ml); position: absolute; left: 0; top: 0; bottom: 0; width: 6.5em; display: flex; align-items: center; color: #6B7A90; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.3; }
+    table.m-ct > tbody > tr > td.m-num { text-align: right !important; }
+    table.m-ct > tbody > tr > td.m-ck { flex: 0 0 calc(50% - 6px); text-align: right !important; padding-left: 0 !important; }
+    table.m-ct > tbody > tr > td.m-ck::before { width: calc(100% - 30px); }
+    table.m-ct > tbody > tr > td.m-ck.m-s { flex-basis: calc(25% - 9px); }
+    table.m-ct > tbody > tr > td.m-empty { display: none !important; }
+    table.m-ct > tbody > tr.m-grp { background: transparent; border: none; padding: 10px 2px 2px; margin: 0 0 6px; font-weight: 700; }
+    /* 廠區變動控制：整頁一起捲（清單在上、詳情在下），清單卡片兩格一排 */
+    #facCtrlPage .fc-body { display: block !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+    #facCtrlPage .fc-card { min-height: 0 !important; margin-bottom: 12px; }
+    #facCtrlPage .fc-scroll { overflow: visible !important; flex: none; }
+    #facCtrlPage .fc-table > tbody > tr.row > td { flex: 0 0 calc(50% - 6px); }
+    #facCtrlPage .fc-table > tbody > tr.row > td[data-ml] { padding-left: 4.8em !important; }
+    #facCtrlPage .fc-table > tbody > tr.row > td[data-ml]::before { width: 4.5em; }
+    #facCtrlPage .fc-table > tbody > tr.sel { border-color: var(--rust); box-shadow: 0 0 0 2px rgba(212,43,58,.25); }
+    #facCtrlPage .fc-table > tbody > tr > td { background: transparent !important; }
+    .fc-tabs { flex-wrap: wrap; }
+    /* 系統清單管理：上面首頁預覽四欄改成跟著螢幕寬度縮（375 寬原本超出右邊 9px） */
+    #hsmBody div[style*="repeat(4,74px)"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 8px !important; }
+    #hsmBody div[style*="repeat(4,74px)"] > div { width: auto !important; }
+    #hsmBody div[style*="repeat(4,74px)"] { min-width: 0; }
+    #hsmBody > div > div { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    table.m-ct > tbody > tr > td.m-title { font-size: 15px; font-weight: 700; border-bottom: 1px solid #EDF1F7 !important; padding-bottom: 8px !important; margin-bottom: 4px; }
+    table.m-ct > tbody > tr > td.m-btns { padding-left: 0 !important; }
+    table.m-ct > tbody > tr > td.m-btns::before { display: none; }
+    table.m-ct > tbody > tr > td.m-btns > :is(button, a) { margin: 2px 8px 2px 0; }
+  }
+
+  /* ===== v341-4 首頁一屏看完（使用者 261203 手機截圖「初始畫面可以把廠區行距減少 讓整頁能看完整」）=====
+     原因①：整頁高度寫 100vh，iPhone Safari 的 100vh＝網址列收起來時的高度，網址列還在時看得到的區域比它矮，一進來就能往下捲、底部被切；
+     原因②：V341-1 把廠區每列拉到 44px、列表框 55% 螢幕高。
+     改（只在 900px 以下）：整頁高度改「目前看得到的高度」100dvh（舊瀏覽器仍用 100vh）；廠區列 34px；列表框最多 46%、地圖至少 34% 看得到的高度。桌面版不變。 */
+  @media (max-width: 900px) {
+    html, body, .app { height: 100vh; height: 100dvh; }
+    .bu-factory-row { min-height: 34px; }
+    .bu-panel { max-height: 46vh; max-height: 46dvh; }
+    .map-panel { min-height: 34vh; min-height: 34dvh; }
+  }
+  /* v341-4 卡片修正（使用者 261203 手機截圖）：①欄名寬度改固定像素（原本用 em，會跟著每格字級變，字大的格子內容被推得比較右）；
+     ②工號、帳號這種代號不當數字靠右；③點過的卡片不再留灰底（原本電腦版滑過變色在手機會卡住）；④清單先只列摘要，點一下從底部跳出完整內容。 */
+  @media (max-width: 900px) {
+    table.m-ct > tbody > tr > td[data-ml] { padding-left: 96px !important; }
+    table.m-ct > tbody > tr > td[data-ml]::before { width: 88px; }
+    #facCtrlPage .fc-table > tbody > tr.row > td[data-ml] { padding-left: 64px !important; }
+    #facCtrlPage .fc-table > tbody > tr.row > td[data-ml]::before { width: 60px; }
+    table.m-ct > tbody > tr > td.m-ck { padding-left: 0 !important; }
+    table.m-ct > tbody > tr > td.m-ck::before { width: calc(100% - 30px); }
+    table.m-ct > tbody > tr > td[data-ml*="號"].m-num, table.m-ct > tbody > tr > td[data-ml*="帳"].m-num { text-align: left !important; }
+    table.m-ct > tbody > tr:not(.sel) > td { background: transparent !important; }
+    /* 收合：摘要三格排一行，右邊一個「›」；展開後「›」轉向下，其他格照欄名一格一行 */
+    table.m-ct > tbody > tr.m-fold { position: relative; padding-right: 34px; cursor: pointer; margin-bottom: 8px; }
+    table.m-ct > tbody > tr.m-fold::after { content: '›'; position: absolute; right: 14px; top: 9px; font-size: 22px; line-height: 1; color: #9AA9BC; }
+    /* 跳出視窗：這一列本身固定到畫面底部，周圍用一大圈半透明陰影當遮罩 */
+    table.m-ct > tbody > tr.m-fold.m-open { position: fixed !important; left: 0; right: 0; bottom: 0; top: auto; z-index: 9700; margin: 0 !important;
+      max-height: 85vh; max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; align-content: flex-start;
+      border-radius: 14px 14px 0 0; border: none; padding: 6px 16px calc(16px + env(safe-area-inset-bottom)) 16px !important; box-shadow: 0 0 0 100vmax rgba(10,30,80,.45); }
+    table.m-ct > tbody > tr.m-fold.m-open::after { content: '✕'; font-size: 18px; top: 0; right: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #6B7A90; }
+    table.m-ct > tbody > tr.m-fold.m-open > td.m-sum { font-size: 16px; padding-top: 12px !important; }
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td:not(.m-sum) { display: none !important; }
+    table.m-ct > tbody > tr.m-fold > td.m-sum { order: -1; flex: 0 1 auto; padding: 8px 14px 8px 0 !important; min-height: 0; font-weight: 600; text-align: left !important; }
+    table.m-ct > tbody > tr.m-fold > td.m-sum::before { display: none; }
+    table.m-ct > tbody > tr.m-fold.m-open > td.m-sum { border-bottom: 1px solid #EDF1F7 !important; }
+    /* 彈出視窗最大高度改用「目前看得到的高度」（使用者 261203「最下面關閉被切了」：原本 90vh／92vh 在 iPhone 網址列還在時比看得到的範圍高） */
+    .edit-modal-overlay:not(#editModalOverlay) > .edit-modal, .log-modal-overlay > .log-modal, .log-modal-overlay > .edit-modal, .user-modal-overlay > .user-modal { max-height: 92vh; max-height: calc(100dvh - 24px) !important; }
+    .fc-modal .bb { max-height: 70vh; max-height: 70dvh; }
+  }
+  /* ===== v341-5 管理頁上方壓縮＋摘要對齊（使用者 261203 手機截圖「上方空間浪費太多，下方欄位應該又有定位點」
+     「一樣是上方空間佔太多，系統應該要排整齊，另外應該是勾選系統帶出清單，點選人員才有人員資料」）=====
+     只在 900px 以下：標題列的說明字收起來；篩選區的「篩選」「系統」字收起來、下拉與清除排一行；系統勾選排成整齊的格子；
+     系統資料授權的「單筆加入」平常收起來，按標題列「＋單筆」才打開；欄位選單手機用不到（卡片已列全部欄）先藏；
+     清單摘要三格照同一張清單最寬的那格定欄寬，上下對齊。桌面版不變。 */
+  #saMAddBtn { display: none; }
+  @media (max-width: 900px) {
+    /* 標題列：一行，說明字收起來 */
+    .users-header { padding: 6px 10px !important; row-gap: 6px !important; column-gap: 8px !important; }
+    .users-header > span:not(.users-title):not([id]) { display: none !important; }
+    .users-title { font-size: 16px !important; }
+    #prodModeIndicator { margin-left: 0 !important; font-size: 10px !important; padding: 2px 8px !important; }
+    #usersPage details { margin: 0 10px 8px !important; }
+    #pendingRoleStrip:empty { display: none; }
+    .users-body { padding: 8px 10px !important; }
+    .users-filter { padding: 0 0 8px !important; border-bottom: none !important; }
+    /* 「篩選」「系統」這兩個小字收起來 */
+    .users-filter > span:first-child, #systemAccessPage .users-body > div:nth-child(2) > span:first-child, #saFltSystem > span:first-child { display: none !important; }
+    /* 角色權限：廠區｜角色｜清除 一行；搜尋｜匯出 一行；筆數一行小字 */
+    #uFltFactory, #uFltRole { flex: 1 1 120px !important; min-width: 0; order: 1; }
+    .users-filter > button[onclick="clearUserFilter()"] { order: 2; }
+    #uFltKeyword { order: 3; flex: 1 1 200px !important; min-width: 0; }   /* 基準寬 200px：第一行放不下，自己換到第二行 */
+    #usersExportBtn { order: 4; }
+    #uFltCount { order: 5; flex: 1 1 100%; margin-left: 0 !important; text-align: right; }
+    /* 系統資料授權：單筆加入收起來 */
+    #saMAddBtn { display: inline-flex; align-items: center; margin-left: auto; font-size: 12px !important; padding: 0 12px !important; border: 1px solid var(--line-soft); background: #fff; color: var(--navy); border-radius: 6px; }
+    #saMAddBtn + button.btn-primary { margin-left: 0 !important; }
+    #systemAccessPage:not(.m-add-open) .users-header > div:last-child { display: none !important; }
+    #systemAccessPage .users-header > div:last-child > span { display: none; }
+    /* 系統資料授權篩選：廠區｜部門｜清除 一行；搜尋｜匯出 一行；系統勾選格子；筆數一行小字 */
+    #systemAccessPage .users-body > div:nth-child(2) { margin-bottom: 8px !important; row-gap: 8px; }
+    #systemAccessPage .users-body > div:nth-child(2) > div:has(#saFltFacBtn) { order: 1; flex: 0 0 auto; }
+    #saFltDept { order: 1; flex: 1 1 140px !important; min-width: 0; }
+    #systemAccessPage .users-body > div:nth-child(2) > button[onclick="saClearFilter()"] { order: 2; }
+    #saFltKeyword { order: 3; flex: 1 1 200px !important; min-width: 0; }
+    #saExportBtn { order: 4; }
+    #systemAccessPage .users-body > div:nth-child(2) > div:has(#saColsBtn) { display: none !important; }
+    #saFltSystem { order: 5; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px !important; padding: 4px 8px !important; }
+    #saFltSystem > label { min-height: 36px; gap: 6px !important; white-space: nowrap; }
+    #saFltCount { order: 6; flex: 1 1 100%; margin-left: 0 !important; text-align: right; }
+    /* 清單摘要三格對齊（像定位點）：第一、二格寬度＝同一張清單裡最寬的那一格 */
+    table.m-ct > tbody > tr.m-fold > td.m-sum { box-sizing: border-box; }
+    table.m-ct > tbody > tr.m-fold > td.m-s1 { flex: 0 0 min(var(--ms1, 30%), 40%) !important; }
+    table.m-ct > tbody > tr.m-fold > td.m-s2 { flex: 0 0 min(var(--ms2, 30%), 40%) !important; }
+    table.m-ct > tbody > tr.m-fold > td.m-sum { overflow: hidden !important; }
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-sum { white-space: nowrap !important; text-overflow: ellipsis; }
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-sum * { white-space: nowrap !important; }
+    :is(#usersPage, #systemAccessPage, #hubVideoMgmtPage, #sysListMgmtPage, #facCtrlPage, #fpOverlay, #logPage, #rehomeModal, #missingModalOverlay, #anomalyModalOverlay, #saBatchOverlay, #userModalOverlay) select { max-width: 100%; }
+    table.m-ct > tbody > tr.m-fold > td.m-s3 { flex: 0 0 min(var(--ms3, 30%), 40%) !important; }
+    table.m-ct > tbody > tr.m-fold > td.m-sum { padding-right: 8px !important; }
+    table.m-ct > tbody > tr.m-fold > td.m-slast { flex: 1 1 0 !important; min-width: 0 !important; padding-right: 0 !important; }
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast, table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast * { white-space: normal !important; text-overflow: clip; }   /* v341-6：最後一格吃剩下的寬度 */
+  }
 </style>
 </head>
 <body>
@@ -5367,6 +5697,7 @@
           <option value="轉調">轉調</option>
         </select>
       </div>
+      <button class="m-btn danger m-only" id="mEditDel" hidden onclick="omsMDelEditing()">刪除這位員工</button><!-- v340 手機版：桌面在清單列上刪 -->
       <div style="display:flex;gap:8px;">
         <button class="btn btn-ghost" onclick="closeEditModal()">取消</button>
         <button class="btn btn-primary" onclick="saveEditModal()">儲存變更</button>
@@ -5801,6 +6132,7 @@
 
       
       <div class="form-toprow">
+        <button class="m-menu m-only" onclick="omsMDrawer(true)" aria-label="開啟選單">☰</button><!-- v340 手機選單 -->
         <span class="form-back" onclick="goBack()">← 返回</span>
         <div class="form-toprow-divider"></div>
         <div class="form-hero-inline">
@@ -5821,6 +6153,13 @@
       </div>
 
       
+      <!-- v340 手機版抽屜選單（900px 以下才出現） -->
+      <div class="m-drawer-bg m-only" id="mDrawerBg" hidden onclick="omsMDrawer(false)"></div>
+      <nav class="m-drawer m-only" id="mDrawer" hidden>
+        <div class="m-drawer-head"><b id="mDrawerTitle">員工資料</b><button class="m-x" onclick="omsMDrawer(false)" aria-label="關閉選單">✕</button></div>
+        <div id="mDrawerList"></div>
+      </nav>
+
       <div class="tab-switcher">
         <button class="tab-btn active" id="tab-list"   onclick="switchTab('list')">&#128203; <span class="tab-label">員工清單</span></button>
         <button class="tab-btn"        id="tab-single" onclick="switchTab('single')">&#43; <span class="tab-label">逐筆建檔</span></button>
@@ -5829,6 +6168,32 @@
 
       
       <div class="panel-full" id="panel-list">
+
+        <!-- v340 手機版：搜尋框＋篩選鈕、已選條件小標籤、底部固定按鈕、篩選與更多面板（900px 以下才出現） -->
+        <div class="m-search m-only">
+          <input id="mSearch" type="search" placeholder="搜尋姓名、工號、部門…" oninput="omsMSearch(this.value)" autocomplete="off">
+          <button class="m-fbtn" onclick="omsMSheet('mFilterSheet')">篩選<span class="m-n" id="mFilterN" hidden></span></button>
+        </div>
+        <div class="m-chips m-only" id="mChips" hidden></div>
+        <div class="m-bar m-only" id="mBar">
+          <button class="m-btn pri" id="mBarAdd" onclick="omsMGo('single')">＋ 新增員工</button>
+          <button class="m-btn" onclick="exportData()">匯出 CSV</button>
+          <button class="m-btn" onclick="omsMSheet('mMoreSheet')">⋯ 更多</button>
+        </div>
+        <div class="m-sheet-bg m-only" id="mSheetBg" hidden onclick="omsMSheet(null)"></div>
+        <div class="m-sheet m-only" id="mFilterSheet" hidden>
+          <div class="m-sheet-head"><b>篩選與排序</b><button class="m-x" onclick="omsMSheet(null)" aria-label="關閉">✕</button></div>
+          <div class="m-sheet-body">
+            <div class="m-lab">在職狀態</div><div class="m-seg" id="mSegSt"></div>
+            <div class="m-lab">搜尋範圍</div><select class="m-sel" id="mSelF"></select>
+            <div class="m-lab">排序</div><select class="m-sel" id="mSelS"></select>
+          </div>
+          <div class="m-sheet-foot"><button class="m-btn" onclick="omsMClearAll()">全部清除</button><button class="m-btn pri" onclick="omsMApply()">套用</button></div>
+        </div>
+        <div class="m-sheet m-only" id="mMoreSheet" hidden>
+          <div class="m-sheet-head"><b>更多</b><button class="m-x" onclick="omsMSheet(null)" aria-label="關閉">✕</button></div>
+          <div id="mMoreList"></div>
+        </div>
 
         
         <div class="list-toolbar">
@@ -5881,6 +6246,7 @@
             <span id="empPostingNote" style="font-size:11px;color:var(--text-soft);margin-left:14px;"></span><!-- v328：在職人數與派駐說明 -->
           </div>
           <div id="tableScrollHint" style="display:none;font-size:10px;color:var(--text-soft);letter-spacing:1px;padding:4px 16px;text-align:right;">← 左右滑動查看更多 →</div>
+          <div class="m-cards m-only" id="mCards"></div><!-- v340 手機版卡片 -->
           <div class="emp-table-wrapper">
             <table class="emp-table" id="empTable">
               <thead><tr id="empTableHead"></tr></thead>
@@ -6041,6 +6407,7 @@
       </div>
     </div>
     <div class="modal-footer">
+      <button class="btn btn-primary m-only" id="mDetEdit" hidden onclick="omsMDetEdit()">編輯</button><!-- v340 手機版 -->
       <button class="btn btn-ghost" onclick="closeModalDirect()">關閉</button>
     </div>
   </div>
@@ -6051,7 +6418,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V339';
+const APP_VER = 'V341-6';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
@@ -7392,6 +7759,7 @@ function enterFactory(code) {
     if (tabBatch)  tabBatch.style.display  = 'none';
     showToast('此廠已撤銷：可以查看、編輯、辦理調廠或離職，但不能新增員工或匯入', 'info');
   }
+  omsMBar();   // v340：手機底部「新增員工」跟著逐筆建檔分頁要不要顯示
   // 唯讀角色顯示提示
   const roLabel = document.getElementById('viewerRoLabel');
   if (roLabel) {
@@ -7687,6 +8055,7 @@ function refreshEmpTable(code) {
     document.getElementById('empVisible').textContent = 0;
     const tbody = document.getElementById('empTableBody');
     if (tbody) tbody.innerHTML = '<tr><td colspan="99" style="padding:30px;text-align:center;color:var(--text-soft);">⚠ 您沒有此廠區的瀏覽權限</td></tr>';
+    omsMRender(code, [], '⚠ 您沒有此廠區的瀏覽權限');   // v340
     return;
   }
   const list = employees[code] || [];
@@ -7730,6 +8099,7 @@ function refreshEmpTable(code) {
   const tbody = document.getElementById('empTableBody');
   if (!list.length && !empVisitors.length) {
     tbody.innerHTML = '<tr><td colspan="' + (cols.length+2) + '" class="empty">尚未建檔任何員工</td></tr>';
+    omsMRender(code, [], '尚未建檔任何員工');   // v340
     return;
   }
 
@@ -7836,6 +8206,8 @@ function refreshEmpTable(code) {
       '</div></td><td class="col-filler" style="padding:0;"></td></tr>';
   }).join('');
 
+  // v340：手機版卡片跟表格列同一個順序（篩選時照表格列顯示或隱藏）
+  omsMRender(code, displayList.map(e => { const m = visMap.get(e); return { e: e, i: m ? -1 : list.indexOf(e), vis: m ? m.v : null, vk: m ? m.k : -1 }; }));
   filterTable();
   setTimeout(applyColWidths, 0);
 }
@@ -7952,6 +8324,7 @@ function openEmpModalVisitor(k) {
   omsShowEmpModal(v.emp, v.code, v);
 }
 function omsShowEmpModal(e, code, vis) {
+  omsMDetSet(null);   // v340：先藏手機版「編輯」，從卡片點進來才依權限打開
   const set = (id, val) => {
     const el = document.getElementById('md-' + id);
     if (!el) return;
@@ -8315,6 +8688,7 @@ function filterTable() {
     if (show) visible++;
   });
 
+  omsMSync();   // v340
   document.getElementById('empVisible').textContent = visible;
   const label = document.getElementById('searchResultLabel');
   if (keyword) {
@@ -8415,6 +8789,182 @@ function initMainApp() {
 window.addEventListener('resize', () => {
   if (currentFactory) refreshEmpTable(currentFactory.code);
 });
+
+// ===== v340 手機版員工清單（使用者 261203 看過示意回「可以」；只在 900px 以下顯示，桌面版的表格與按鈕都照舊）=====
+//   卡片、搜尋、篩選都沿用桌面版的資料與函式（filterTable、setStatusFilter、#searchField、empSortKey），不另存一份狀態。
+let omsMItems = [];     // 卡片順序＝表格列順序：{ e, i（employees 裡的位置，派駐進來的人＝-1）, vis, vk（empVisitors 裡的位置） }
+let omsMPend = null;    // 篩選面板裡還沒按「套用」的選擇
+const OMS_M_SORTS = [['', '預設'], ['empId', '工號'], ['name', '姓名'], ['department', '部門'], ['joinDate', '到職日（新到舊）']];
+function omsMCanEdit(code) {
+  return !!currentUser && (currentUser.role === 'admin' || currentUser.role === 'group_hr' ||
+    (currentUser.role === 'hr' && hasFactoryAccess(currentUser, code)));
+}
+function omsMTabOk(t) { const b = document.getElementById('tab-' + t); return !!b && b.style.display !== 'none'; }
+function omsMRender(code, items, msg) {
+  const box = document.getElementById('mCards');
+  if (!box) return;
+  omsMItems = items || [];
+  if (msg) { box.innerHTML = '<div class="m-empty">' + omsEsc(msg) + '</div>'; omsMBar(); omsMChips(); return; }
+  const canEdit = omsMCanEdit(code);
+  box.innerHTML = omsMItems.map(function (it, k) {
+    const e = it.e, vis = it.vis;
+    const st = e.status || '在職';
+    const stc = st === '在職' ? 'ok' : st === '離職' ? 'out' : 'mid';
+    const dept = (vis && vis.kind === 'in' && e.postingDepartment) ? e.postingDepartment : e.department;
+    const l2 = [dept, e.title].filter(Boolean).map(omsEsc).join(' · ');
+    const sen = String(calcSeniority(e)).replace(/<[^>]*>/g, '');
+    const l3 = [e.joinDate ? '到職 ' + (fmtDate(e.joinDate) || e.joinDate) : '', (sen && sen !== '-' && e.joinDate) ? '年資 ' + sen : '', e.category || '']
+      .filter(Boolean).map(omsEsc).join(' · ');
+    let tag = '';
+    if (vis) tag = '<div class="m-tag">' + (vis.kind === 'in' ? '由 ' + omsEsc(vis.code) + ' 派駐進來' : '兼管（所屬 ' + omsEsc(vis.code) + '）') + ' · 只能看</div>';
+    else { const t = omsPostingTagText(code, e, null); if (t) tag = '<div class="m-tag">' + omsEsc(t) + '</div>'; }
+    let act = '';
+    if (vis) { if (omsCanSetPostingDept(code, vis)) act = '<button class="m-act" onclick="event.stopPropagation();openPostingDept(' + it.vk + ')">填派駐部門</button>'; }
+    else if (canEdit) act = '<button class="m-act" onclick="event.stopPropagation();openEditModal(\'' + code + '\',' + it.i + ')">編輯</button>';
+    return '<div class="m-card' + (vis ? ' vis' : '') + '" onclick="omsMOpen(' + k + ')"><div class="m-main">' +
+      '<div class="m-l1"><b>' + omsEsc(e.name || '-') + '</b><span class="m-id">' + omsEsc(e.empId || '') + '</span><span class="m-st ' + stc + '">' + omsEsc(st) + '</span></div>' +
+      (l2 ? '<div class="m-l2">' + l2 + '</div>' : '') + (l3 ? '<div class="m-l3">' + l3 + '</div>' : '') + tag + '</div>' + act + '</div>';
+  }).join('');
+  omsMBar();
+}
+function omsMOpen(k) {
+  const it = omsMItems[k];
+  if (!it || !currentFactory) return;
+  if (it.vis) openEmpModalVisitor(it.vk); else openEmpModal(currentFactory.code, it.i);
+  omsMDetSet(it);
+}
+let omsMCur = null;   // 詳細資料頁正在看的那一張卡
+function omsMDetSet(it) {
+  omsMCur = it || null;
+  const b = document.getElementById('mDetEdit');
+  if (b) b.hidden = !(it && !it.vis && currentFactory && omsMCanEdit(currentFactory.code));
+}
+function omsMDetEdit() {
+  const it = omsMCur;
+  if (!it || it.vis || !currentFactory) return;
+  closeModalDirect();
+  openEditModal(currentFactory.code, it.i);
+}
+function omsMSync() {
+  const box = document.getElementById('mCards');
+  if (!box) return;
+  const rows = document.querySelectorAll('#empTableBody tr[data-index], #empTableBody tr[data-vis]');
+  const cards = box.querySelectorAll('.m-card');
+  let n = 0;
+  cards.forEach(function (c, k) { const r = rows[k]; const show = !!r && r.style.display !== 'none'; c.hidden = !show; if (show) n++; });
+  let em = box.querySelector('.m-none');
+  if (cards.length && !n) {
+    if (!em) { em = document.createElement('div'); em.className = 'm-empty m-none'; em.textContent = '沒有符合條件的員工'; box.appendChild(em); }
+  } else if (em) em.remove();
+  const mi = document.getElementById('mSearch'), si = document.getElementById('searchInput');
+  if (mi && si && document.activeElement !== mi) mi.value = si.value;
+  omsMChips();
+}
+function omsMSearch(v) { const si = document.getElementById('searchInput'); if (si) { si.value = v; filterTable(); } }
+function omsMState() { return { st: currentStatusFilter, f: document.getElementById('searchField').value, sk: empSortKey, sd: empSortDir }; }
+function omsMSortLabel(sk, sd) {
+  const o = OMS_M_SORTS.find(x => x[0] === sk);
+  if (o && (sk !== 'joinDate' || sd === -1) && (sk === 'joinDate' || sd === 1)) return o[1];
+  const c = COL_DEFS.find(x => x.key === sk);
+  return ((c && c.label) || sk) + (sd === 1 ? ' ▲' : ' ▼');
+}
+function omsMChips() {
+  const box = document.getElementById('mChips');
+  if (!box) return;
+  const s = omsMState(), sel = document.getElementById('searchField');
+  const chips = [];
+  if (s.st !== 'all') chips.push(['狀態：' + s.st, 'st']);
+  if (s.f !== 'all') chips.push(['搜尋範圍：' + (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : s.f), 'f']);
+  if (s.sk) chips.push(['排序：' + omsMSortLabel(s.sk, s.sd), 'sk']);
+  box.innerHTML = chips.map(c => '<span class="m-chip">' + omsEsc(c[0]) + '<button aria-label="拿掉這個條件" onclick="omsMChipX(\'' + c[1] + '\')">✕</button></span>').join('');
+  box.hidden = !chips.length;
+  const b = document.getElementById('mFilterN');
+  if (b) { b.textContent = chips.length ? String(chips.length) : ''; b.hidden = !chips.length; }
+}
+function omsMChipX(t) {
+  if (t === 'st') setStatusFilter('all');
+  else if (t === 'f') { document.getElementById('searchField').value = 'all'; filterTable(); }
+  else if (t === 'sk') { empSortKey = ''; empSortDir = 1; if (currentFactory) refreshEmpTable(currentFactory.code); }
+}
+function omsMSheet(id) {
+  ['mFilterSheet', 'mMoreSheet'].forEach(x => { const el = document.getElementById(x); if (el) el.hidden = (x !== id); });
+  const bg = document.getElementById('mSheetBg');
+  if (bg) bg.hidden = !id;
+  if (id === 'mFilterSheet') omsMFillFilter(omsMState());
+  if (id === 'mMoreSheet') omsMFillMore();
+}
+function omsMFillFilter(s) {
+  omsMPend = Object.assign({}, s);
+  document.getElementById('mSegSt').innerHTML = ['all', '在職', '留停', '離職', '轉調'].map(v =>
+    '<button class="' + (v === s.st ? 'on' : '') + '" onclick="omsMPend.st=\'' + v + '\';omsMFillFilter(omsMPend)">' + (v === 'all' ? '全部' : v) + '</button>').join('');
+  const sf = document.getElementById('searchField'), mf = document.getElementById('mSelF');
+  mf.innerHTML = Array.from(sf.options).map(o => '<option value="' + omsEsc(o.value) + '">' + omsEsc(o.text) + '</option>').join('');
+  mf.value = s.f;
+  mf.onchange = function () { omsMPend.f = mf.value; };
+  const ms = document.getElementById('mSelS');
+  const opts = OMS_M_SORTS.slice();
+  if (s.sk && omsMSortLabel(s.sk, s.sd) !== (OMS_M_SORTS.find(x => x[0] === s.sk) || [])[1]) opts.push(['_cur', omsMSortLabel(s.sk, s.sd)]);
+  ms.innerHTML = opts.map(o => '<option value="' + omsEsc(o[0]) + '">' + omsEsc(o[1]) + '</option>').join('');
+  ms.value = opts.some(o => o[0] === '_cur') ? '_cur' : s.sk;
+  ms.onchange = function () {
+    if (ms.value === '_cur') { omsMPend.sk = s.sk; omsMPend.sd = s.sd; return; }
+    omsMPend.sk = ms.value; omsMPend.sd = ms.value === 'joinDate' ? -1 : 1;
+  };
+}
+function omsMApply() {
+  const p = omsMPend;
+  omsMSheet(null);
+  if (!p) return;
+  document.getElementById('searchField').value = p.f;
+  const sortChanged = p.sk !== empSortKey || (p.sk && p.sd !== empSortDir);
+  empSortKey = p.sk; empSortDir = p.sk ? p.sd : 1;
+  currentStatusFilter = p.st;
+  if (sortChanged && currentFactory) refreshEmpTable(currentFactory.code);
+  setStatusFilter(p.st);
+}
+function omsMClearAll() { omsMFillFilter({ st: 'all', f: 'all', sk: '', sd: 1 }); }
+function omsMFillMore() {
+  const items = [];
+  if (omsMTabOk('batch')) { items.push(['批次匯入', "omsMGo('batch')"]); items.push(['轉入紀錄', 'omsMSheet(null);imOpenRuns()']); }
+  items.push(['← 返回廠區分佈', 'omsMSheet(null);goBack()']);
+  document.getElementById('mMoreList').innerHTML = items.map(x => '<button class="m-item" onclick="' + x[1] + '">' + x[0] + '</button>').join('');
+}
+function omsMBar() { const b = document.getElementById('mBarAdd'); if (b) b.hidden = !omsMTabOk('single'); }
+function omsMDrawer(open) {
+  const d = document.getElementById('mDrawer'), bg = document.getElementById('mDrawerBg');
+  if (!d || !bg) return;
+  d.hidden = !open; bg.hidden = !open;
+  if (!open) return;
+  document.getElementById('mDrawerTitle').textContent = currentFactory ? (currentFactory.name || '') + ' ' + currentFactory.code : '員工資料';
+  const act = ['list', 'single', 'batch'].find(t => { const b = document.getElementById('tab-' + t); return b && b.classList.contains('active'); });
+  let h = '<button class="m-nav' + (act === 'list' ? ' on' : '') + '" onclick="omsMGo(\'list\')">員工清單</button>';
+  if (omsMTabOk('single')) h += '<button class="m-nav' + (act === 'single' ? ' on' : '') + '" onclick="omsMGo(\'single\')">逐筆建檔</button>';
+  if (omsMTabOk('batch')) h += '<button class="m-nav' + (act === 'batch' ? ' on' : '') + '" onclick="omsMSub(this)" aria-expanded="false">批次匯入<span class="m-arw">▸</span></button>' +
+    '<div class="m-sub" hidden><button onclick="omsMGo(\'batch\',\'upsert\')">只新增或更新</button><button onclick="omsMGo(\'batch\',\'compare\')">完整比對</button><button onclick="omsMDrawer(false);imOpenRuns()">轉入紀錄</button></div>';
+  h += '<div class="m-sep"></div><button class="m-nav" onclick="omsMDrawer(false);goBack()">← 返回廠區分佈</button>';
+  document.getElementById('mDrawerList').innerHTML = h;
+}
+function omsMSub(b) {
+  const s = b.nextElementSibling;
+  s.hidden = !s.hidden;
+  b.setAttribute('aria-expanded', String(!s.hidden));
+  b.querySelector('.m-arw').textContent = s.hidden ? '▸' : '▾';
+}
+function omsMGo(t, mode) {
+  omsMDrawer(false); omsMSheet(null);
+  switchTab(t);
+  if (mode) {
+    const r = document.querySelector('input[name="importMode"][value="' + mode + '"]');
+    if (r) { r.checked = true; try { updateImportModeHint(); } catch (e) {} }
+  }
+}
+function omsMEditOpened() { const b = document.getElementById('mEditDel'); if (b) b.hidden = !(currentUser && currentUser.role === 'admin'); }
+function omsMDelEditing() {
+  const c = editingCode, i = editingIndex;
+  if (!c || i < 0) return;
+  closeEditModal();
+  deleteEmp(c, i);   // 跟桌面版清單列的「刪除」同一支：只有系統管理員、會先問、刪成功才從畫面拿掉
+}
 
 function switchTab(tab) {
   const fqBtn = document.getElementById('fqPreloadBtn');
@@ -11672,6 +12222,7 @@ function openEditModal(code, index) {
   editingEmp = JSON.parse(JSON.stringify(e)); // 深拷貝
   editingCode = code;
   editingIndex = index;
+  omsMEditOpened();   // v340
 
   document.getElementById('editModalSub').textContent = e.name + '　' + e.empId + '　' + code;
   document.getElementById('editStatusSelect').value = e.status || '在職';
@@ -17559,6 +18110,155 @@ async function fcDoReopen() {
   } finally { _fcBusy = false; }
 }
 
+</script>
+<script>
+// ===== v341-3 管理工具各頁手機版：表格改卡片（只在 900px 以下作用；桌面版表格不變）=====
+// 每格前面要標欄名：從表頭抄到每一格的 data-ml；只有一個勾選框的格子標 m-ck（兩兩並排）、只有按鈕的格子標 m-btns、空格標 m-empty。
+// 各頁表格是程式重畫的，所以用 MutationObserver 看到畫面變了就補一次（同一個畫面格只做一次）。
+(function () {
+  const MQ = window.matchMedia('(max-width: 900px)');
+  const SCOPE = '#usersPage,#systemAccessPage,#hubVideoMgmtPage,#sysListMgmtPage,#facCtrlPage,#fpOverlay,#logPage,#rehomeModal,#postingRulesModal,#missingModalOverlay,#anomalyModalOverlay,#saBatchOverlay';
+  const hdrName = c => {
+    const k = c.cloneNode(true);
+    k.querySelectorAll('small,.sa-col-resizer,input,button').forEach(x => x.remove());
+    return (k.textContent || '').replace(/[⇅▲▼↕↑↓]/g, '').replace(/\s+/g, ' ').trim();
+  };
+  function cardify(t) {
+    let hdr = null;
+    if (t.tHead && t.tHead.rows.length) hdr = t.tHead.rows[t.tHead.rows.length - 1];
+    else for (const r of t.rows) { if (r.cells.length && [...r.cells].every(c => c.tagName === 'TH')) { hdr = r; break; } }
+    const names = [];
+    if (hdr) for (const c of hdr.cells) { const n = hdrName(c); for (let k = 0; k < (c.colSpan || 1); k++) names.push(n); }
+    if (!t.classList.contains('m-ct')) t.classList.add('m-ct');
+    if (hdr && !hdr.classList.contains('m-ct-h')) hdr.classList.add('m-ct-h');
+    for (const r of t.rows) {
+      if (r === hdr || (t.tHead && r.parentNode === t.tHead)) continue;
+      let i = 0;
+      for (const c of r.cells) {
+        const span = c.colSpan || 1;
+        const n = span === 1 ? names[i] : '';
+        if (n && c.tagName === 'TD') c.setAttribute('data-ml', n); else c.removeAttribute('data-ml');
+        const txt = (c.textContent || '').trim();
+        const ctl = c.querySelectorAll('input,select,button,a,textarea,img,span[class],.fc-tg');
+        const ck = c.querySelectorAll('input[type=checkbox]');
+        const isCk = ck.length === 1 && !txt && c.querySelectorAll('select,button,a,textarea,input:not([type=checkbox])').length === 0;
+        c.classList.toggle('m-ck', isCk);
+        c.classList.toggle('m-s', isCk && /^[A-Za-z0-9 ]{1,5}$/.test(n || ''));   // 系統代號這種短英文才四個一排
+        c.classList.toggle('m-empty', !txt && !ctl.length);
+        const btns = c.querySelectorAll('button,a');
+        c.classList.toggle('m-btns', btns.length >= 2 && !c.querySelector('input,select,textarea'));
+        c.classList.toggle('m-num', /^[-+]?[\d,]+(\.\d+)?\s*(%|人|筆|廠)?$/.test(txt));
+        i += span;
+      }
+      // 只有一格、橫跨整列（例：廠區清單的事業群分組列、「沒有資料」）＝分組標題，不畫成卡片
+      r.classList.toggle('m-grp', r.cells.length === 1 && (r.cells[0].colSpan || 1) > 1);
+      // 一列大半是勾選格（例：欄位權限）＝第一格當卡片標題，不再標欄名
+      const f = r.cells[0];
+      // v341-5：除了勾選格，有字的格子只有一格才算勾選表（正式資料 12 個系統時，系統授權的勾選格也過半）
+      if (f) { const nck = r.querySelectorAll('td.m-ck').length; const ntx = [...r.cells].filter(c => c.tagName === 'TD' && !c.classList.contains('m-ck') && !c.classList.contains('m-empty')).length; const t = nck >= 2 && ntx <= 1 && !f.classList.contains('m-ck'); f.classList.toggle('m-title', t); if (t) f.removeAttribute('data-ml'); }
+      // v341-4 清單先收合（使用者 261203「這一頁應該列表後 需要查看再點開」）：一筆只先顯示三格摘要（姓名、工號／帳號、廠區…），點一下從畫面底部跳出這筆的完整內容（使用者同日再補「勾選系統 流出清單 要查看人員再跳出人員完整內容」）。
+      // 不收：廠區變動控制（點一列＝開詳情）、派駐規則說明與角色權限說明（說明表）、勾選矩陣（欄位權限）、本來就能點的列、格子少於五格的列。
+      const data = [...r.cells].filter(c => c.tagName === 'TD' && !c.classList.contains('m-empty'));
+      const canFold = !t.closest('#facCtrlPage,#postingRulesModal,details') && !r.hasAttribute('onclick') && !r.classList.contains('m-grp')
+        && !(f && f.classList.contains('m-title')) && data.length >= 5;
+      if (canFold) {
+        if (!r.classList.contains('m-fold')) r.classList.add('m-fold');
+        const plain = data.filter(c => (c.textContent || '').trim() && !c.querySelector('button,input,select,textarea,a,[onclick]') && !c.classList.contains('m-ck'));
+        const PRI = ['姓名', '異動時間', '異動類型', '工號', '帳號', '代號', '名稱', '影片', '廠區', '角色'];
+        const NSUM = t.id === 'usersTable' ? 4 : 3;   // v341-6：角色權限多一格「角色」
+        let pick = [];
+        PRI.forEach(k => { const c = plain.find(x => x.getAttribute('data-ml') === k); if (c && pick.length < NSUM && !pick.includes(c)) pick.push(c); });
+        plain.forEach(c => { if (pick.length < NSUM && !pick.includes(c)) pick.push(c); });
+        [...r.cells].forEach(c => c.classList.toggle('m-sum', pick.includes(c)));
+        pick.sort((a, b) => a.cellIndex - b.cellIndex);
+        [...r.cells].forEach(c => { const k = pick.indexOf(c) + 1; for (let j = 1; j <= 4; j++) c.classList.toggle('m-s' + j, k === j); c.classList.toggle('m-slast', k > 0 && k === pick.length); });   // v341-5 摘要對齊用
+        // 表格被程式重畫（例：在跳出視窗裡勾了系統）後，同一個人的視窗保持開著
+        const key = (t.id || '') + '|' + pick.map(c => (c.textContent || '').trim()).join('|');
+        r.dataset.mk = key;
+        if (window._omsMOpen === key && !r.classList.contains('m-open')) r.classList.add('m-open');
+      } else if (r.classList.contains('m-fold')) {
+        r.classList.remove('m-fold', 'm-open');
+        [...r.cells].forEach(c => c.classList.toggle('m-sum', false));
+      }
+    }
+    omsMSumW(t);
+  }
+  // v341-5 摘要對齊：量同一張清單每一欄摘要最寬的字（用畫布量字寬，不動畫面，免得自己觸發重量），寫成表格的 --ms1、--ms2
+  const _cv = document.createElement('canvas').getContext('2d');
+  function omsMTextW(c) {
+    const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const n = tw.nextNode(); if (!n) return 0;
+    const cs = getComputedStyle(n.parentElement);
+    _cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const txt = n.nodeValue.trim();   // 只量第一段字（例：影片名稱，不含底下的說明）
+    const ls = parseFloat(cs.letterSpacing) || 0;
+    return _cv.measureText(txt).width + ls * txt.length;
+  }
+  function omsMSumW(t) {
+    const rows = [...t.querySelectorAll('tr.m-fold')];
+    if (!rows.length) return;
+    const w = [0, 0, 0];
+    rows.forEach(r => { for (let k = 1; k <= 3; k++) { const c = r.querySelector('td.m-s' + k); if (c) w[k - 1] = Math.max(w[k - 1], omsMTextW(c)); } });
+    for (let k = 1; k <= 3; k++) {
+      if (!w[k - 1]) continue;
+      const v = Math.ceil(w[k - 1] + 10) + 'px';
+      if (t.style.getPropertyValue('--ms' + k) !== v) t.style.setProperty('--ms' + k, v);
+    }
+  }
+  let pending = false;
+
+  function scan() {
+    pending = false;
+    if (!MQ.matches) return;
+    document.querySelectorAll(SCOPE).forEach(box => {
+      if (!box.offsetParent && getComputedStyle(box).position !== 'fixed') return;
+      if (getComputedStyle(box).display === 'none') return;
+      box.querySelectorAll('table').forEach(cardify);
+    });
+  }
+  function kick() { if (!pending) { pending = true; setTimeout(scan, 30); } }
+  const start = () => { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); kick(); };
+  // v341-5 系統資料授權：手機上「單筆加入」平常收起來，標題列加一顆「＋單筆」開關（桌面版這顆鈕不顯示）
+  const addBtnInit = () => {
+    const pg = document.getElementById('systemAccessPage');
+    if (!pg || document.getElementById('saMAddBtn')) return;
+    const batch = pg.querySelector('.users-header > button.btn-primary');
+    if (!batch) return;
+    const b = document.createElement('button');
+    b.id = 'saMAddBtn'; b.type = 'button'; b.textContent = '＋單筆';
+    b.addEventListener('click', () => { const on = pg.classList.toggle('m-add-open'); b.textContent = on ? '收起單筆' : '＋單筆'; });
+    batch.parentNode.insertBefore(b, batch);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtnInit); else addBtnInit();
+  // v341-4 點收合的那一列＝從底部跳出完整內容；跳出時點外面＝關掉（先攔下，不讓底下的東西被點到）；點視窗裡的按鈕、勾選照常作用
+  document.addEventListener('click', e => {
+    if (!MQ.matches || !e.target.closest) return;
+    const open = document.querySelector('tr.m-fold.m-open');
+    if (open && !open.contains(e.target)) {
+      const ov = e.target.closest('.user-modal-overlay.show,.edit-modal-overlay.show,.log-modal-overlay.show');
+      if (ov && !ov.contains(open)) return;   // 從跳出視窗裡開的編輯視窗照常用
+      open.classList.remove('m-open'); window._omsMOpen = ''; e.preventDefault(); e.stopPropagation(); return;
+    }
+    const tr = e.target.closest('tr.m-fold');
+    if (!tr) return;
+    const hit = e.target.closest('button,a,input,select,textarea,label,[onclick]');
+    if (hit && tr.contains(hit)) return;   // 只看這一列裡面的按鈕（外層彈出視窗本身也有 onclick，不能算）
+    if (tr.classList.contains('m-open')) {
+      if (!e.target.closest('td.m-sum') && !(e.clientY - tr.getBoundingClientRect().top < 48)) return;   // 點內容不關；點最上面摘要列或 ✕ 才關
+      tr.classList.remove('m-open'); window._omsMOpen = ''; return;
+    }
+    tr.classList.add('m-open'); window._omsMOpen = tr.dataset.mk || '';
+  }, true);
+  // 廠區變動控制：手機上清單在上、詳情在下，點了某一廠就捲到詳情
+  document.addEventListener('click', e => {
+    if (!MQ.matches) return;
+    const tr = e.target.closest && e.target.closest('#facCtrlPage .fc-table tr.row');
+    if (!tr || e.target.closest('button')) return;
+    setTimeout(() => { const d = document.getElementById('fcDetail'); if (d) d.scrollIntoView({ block: 'start' }); }, 80);
+  }, true);   // 先攔：點了以後清單會整個重畫，冒泡上來時那一列已經不在畫面上
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  MQ.addEventListener ? MQ.addEventListener('change', kick) : MQ.addListener(kick);
+})();
 </script>
 </body>
 </html>
