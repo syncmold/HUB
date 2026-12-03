@@ -5154,6 +5154,8 @@
     table.m-ct > tbody > tr.m-fold > td.m-slast { flex: 1 1 0 !important; min-width: 0 !important; padding-right: 0 !important; }
     table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast, table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast * { white-space: normal !important; text-overflow: clip; }   /* v341-6：最後一格吃剩下的寬度 */
   }
+  /* v341-7 手機：系統資料授權廠區面板每一列至少 44px 高（原本 23px） */
+  @media (max-width: 900px) { #saFltFacMenu label { min-height: 44px; } }
 </style>
 </head>
 <body>
@@ -6418,7 +6420,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V341-6';
+const APP_VER = 'V341-7';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
@@ -13878,7 +13880,10 @@ function saBuildFacMenu(facs) {
   m.innerHTML =
     '<div style="display:flex;align-items:center;gap:14px;font-size:10px;color:var(--text-soft);letter-spacing:1px;margin-bottom:6px;">' +
       '<span>廠區（可複選，都不勾＝全部）</span>' +
-      (sel.length ? '<span style="margin-left:auto;color:var(--gold-deep);cursor:pointer;font-weight:700;" onclick="saSetFacFilter([])">清除</span>' : '') + '</div>' +
+      '<span style="margin-left:auto;display:inline-flex;gap:14px;">' +
+        (sel.length < facs.length ? '<span style="color:var(--gold-deep);cursor:pointer;font-weight:700;" onclick="event.stopPropagation();saFacSelectAll()">全選</span>' : '') +   // v341-7
+        (sel.length ? '<span style="color:var(--gold-deep);cursor:pointer;font-weight:700;" onclick="event.stopPropagation();saSetFacFilter([])">清除</span>' : '') +
+      '</span></div>' +
     `<div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(${half}, auto);column-gap:22px;">` +
     facs.map(f => {
       const v = String(f).replace(/"/g, '&quot;');
@@ -13887,6 +13892,9 @@ function saBuildFacMenu(facs) {
         `<span style="font-family:'Inter',monospace;font-weight:700;min-width:32px;color:var(--gold-deep);">${saEscapeCell(f)}</span>` +
         `<span style="color:var(--text-soft);">${saEscapeCell(saFacName(f))}</span></label>`;
     }).join('') + '</div>';
+}
+function saFacSelectAll() {   // v341-7：廠區全部勾上（之後再取消不要的）
+  saSetFacFilter([...new Set(systemAccessRows.map(r => r.factory_code).filter(Boolean))]);
 }
 function saToggleFacMenu(ev) {
   if (ev) ev.stopPropagation();
