@@ -6,7 +6,8 @@
 <title>SyncHub · 信錦智匯</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- v341-12：加 async＝不擋畫面（原本要等它下載、執行完才畫得出任何東西）；用到它的 4 支匯入匯出函式本來就會先檢查載入了沒 -->
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -2355,6 +2356,16 @@
     display: flex; align-items: center; justify-content: center;
     font-size: calc(var(--u)*2.667);
   }
+  /* v341-13：卡片文字（代號＋名稱）墊在圖示後面。圖還沒下載完或下載失敗時看得到；圖載好（卡片加上 ic-ok）就收起來 */
+  .synchub-app-ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: calc(var(--u)*0.5);
+    padding: calc(var(--u)*0.4); box-sizing: border-box; pointer-events: none; text-align: center;
+  }
+  /* 名稱 8 個字以內一行放得下（字距 0、內距縮小）；更長的名稱分成差不多長的兩行，不會只剩一個字掉到下一行 */
+  .synchub-app-ph .synchub-app-name { font-size: max(11px, calc(var(--u)*0.95)); color: rgba(255,255,255,0.7); letter-spacing: 0; text-wrap: balance; }
+  .synchub-app.ic-ok .synchub-app-ph { display: none; }
+  .synchub-app > img.synchub-app-icon { position: relative; z-index: 1; }
   .synchub-app-code {
     font-size: calc(var(--u)*1.5); font-weight: 800;
     letter-spacing: calc(var(--u)*0.167); color: #fff;
@@ -5156,6 +5167,22 @@
   }
   /* v341-7 手機：系統資料授權廠區面板每一列至少 44px 高（原本 23px） */
   @media (max-width: 900px) { #saFltFacMenu label { min-height: 44px; } }
+  /* v341-8 清單摘要：特別長的字在格子裡換行，不用「…」截掉（欄寬已照大部分人的長度定） */
+  @media (max-width: 900px) {
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-sum:not(.m-slast), table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-sum:not(.m-slast) * { white-space: normal !important; overflow-wrap: anywhere; text-overflow: clip; }
+    /* 最後一格（例：異動類型標籤）放不下時整格換到下一行，不在標籤中間拆開（真資料「補記職務異動」被拆成兩截） */
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast { min-width: max-content !important; }
+    table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast, table.m-ct > tbody > tr.m-fold:not(.m-open) > td.m-slast * { white-space: nowrap !important; }
+  }
+  /* v341-9 手機：登入頁工號、密碼框至少 44px 高（261207 格式自動檢查第一次跑就抓到：375 寬只有 35px，正式 V341-7 也一樣） */
+  @media (max-width: 900px) { .auth-input { min-height: 44px; } }
+  /* v341-10 手機（261207 用真資料測 V341-9 抓到）：右上帳號鈕 33px、帳號選單 5 個選項 37px → 至少 44px；
+     地圖上的廠區小點在手機上只有約 1px、擠在一起會點錯 → 使用者 261207 定「地圖只看，用清單進」：手機上小點不能點（拖曳、兩指縮放照常），進廠用上方廠區列表 */
+  @media (max-width: 900px) {
+    .topbar-user { min-height: 44px; }
+    #userMenu div[onclick] { min-height: 44px; display: flex; align-items: center; box-sizing: border-box; }
+    .factory-dot { pointer-events: none !important; cursor: default !important; }
+  }
 </style>
 </head>
 <body>
@@ -5212,34 +5239,42 @@
     <div class="synchub-grid" id="syncHubGrid">
       <!-- OMS -->
       <div class="synchub-app" onclick="enterOMS()" title="組織主檔系統">
-        <img src="https://synchub.syncmold.com.tw/icon_oms.png" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">OMS</div><div class="synchub-app-name">組織主檔系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_oms.webp" class="synchub-app-icon" alt="OMS" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <!-- QMS -->
       <div class="synchub-app" onclick="window.open('https://qms.syncmold.com.tw','_blank')" title="品質管理系統">
-        <img src="https://synchub.syncmold.com.tw/icon_qms.png" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">QMS</div><div class="synchub-app-name">品質管理系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_qms.webp" class="synchub-app-icon" alt="QMS" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <!-- PMP -->
       <div class="synchub-app" onclick="showSyncHubToast('PMP 專案管理平台即將上線，敬請期待')" title="專案管理平台">
-        <img src="https://synchub.syncmold.com.tw/icon_pmp.png" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">PMP</div><div class="synchub-app-name">專案管理平台</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_pmp.webp" class="synchub-app-icon" alt="PMP" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <!-- CFS -->
       <div class="synchub-app" onclick="showSyncHubToast('CFS 客戶回饋系統即將上線，敬請期待')" title="客戶回饋系統">
-        <img src="https://synchub.syncmold.com.tw/icon_cfs.png" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">CFS</div><div class="synchub-app-name">客戶回饋系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_cfs.webp" class="synchub-app-icon" alt="CFS" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <!-- MHR：v285 已上線，比照 QMS 開自訂網域（MHR 自己走 Auth+can_access_mhr 把關）-->
       <div class="synchub-app" onclick="window.open('https://mhr.syncmold.com.tw','_blank')" title="製造履歷系統">
-        <img src="https://synchub.syncmold.com.tw/icon_mhr.png" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">MHR</div><div class="synchub-app-name">製造履歷系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_mhr.webp" class="synchub-app-icon" alt="MHR" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <!-- GHG：v286 已上線(V56-5)，比照 QMS/MHR 開自訂網域（v291：260924 DNS 綁定完成改直連，舊 github.io 會 301 過來）-->
       <div class="synchub-app" onclick="window.open('https://ghg.syncmold.com.tw','_blank')" title="溫室氣體盤查系統">
-        <img src="https://synchub.syncmold.com.tw/icon_ghg.png" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">GHG</div><div class="synchub-app-name">溫室氣體盤查系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_ghg.webp" class="synchub-app-icon" alt="GHG" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <!-- v290：SOP／CAPA 新卡片；v292（260924）：兩系統網址到位（jhubservice.ubilink.ai AI-System），比照 QMS/MHR 改 window.open；v320（261110）：資訊部完成網域，改 sop／capa.syncmold.com.tw（該程式依網域直接開對應功能） -->
       <div class="synchub-app" onclick="window.open('https://sop.syncmold.com.tw','_blank')" title="標準作業程序系統">
-        <img src="https://synchub.syncmold.com.tw/icon_sop.webp" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">SOP</div><div class="synchub-app-name">標準作業程序系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_sop.webp" class="synchub-app-icon" alt="SOP" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
       <div class="synchub-app" onclick="window.open('https://capa.syncmold.com.tw','_blank')" title="矯正預防措施系統">
-        <img src="https://synchub.syncmold.com.tw/icon_capa.webp" class="synchub-app-icon">
+        <div class="synchub-app-ph"><div class="synchub-app-code">CAPA</div><div class="synchub-app-name">矯正預防措施系統</div></div>
+        <img src="https://synchub.syncmold.com.tw/icon_capa.webp" class="synchub-app-icon" alt="CAPA" onload="this.parentNode.classList.add('ic-ok')" onerror="this.style.display='none'">
       </div>
     </div>
     <!-- v305：宣導影片區（沒有上架影片時整塊不顯示；不自動播放、沒按播放不抓影片檔） -->
@@ -6420,7 +6455,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V341-7';
+const APP_VER = 'V341-13';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
@@ -6638,7 +6673,8 @@ async function sbFetch(url, opts) {
   const nearExp = (jwtExpMs(sentJWT) - Date.now()) < 60 * 1000;
   let saysJwt = false; try { saysJwt = /jwt/i.test(await res.clone().text()); } catch (e) {}
   if (!nearExp && !saysJwt) return res;
-  const ok =(_omsJWT && _omsJWT !== sentJWT) ? true : await sbAuthRefresh();   // 別的讀取已經續好了就直接用
+  // v341-12：等續期最多 15 秒（原本沒有上限）；超過就把原本被退回的結果交回去，由呼叫的地方照「讀不到／存不進去」處理。續期本身不取消。
+  const ok =(_omsJWT && _omsJWT !== sentJWT) ? true : await Promise.race([sbAuthRefresh(), new Promise(r => setTimeout(() => r(false), 15000))]);   // 別的讀取已經續好了就直接用
   if (ok && _omsJWT) {
     const h = Object.assign({}, h0, { 'Authorization': 'Bearer ' + _omsJWT });
     return fetch(url, Object.assign({}, opts, { headers: h }));
@@ -7162,29 +7198,47 @@ function updateImportModeHint() {
 }
 
 // --- 應用程式啟動 ---
+// v341-12（SyncHub 健檢報告書 261209 問題 1～3）：原本「正在連線…」要等 5 個資料庫讀取全部回來才收掉；
+//   其中讀廠區、事業群的兩個沒有時間上限＝資料庫不回應就一直停在「正在連線…」。
+//   改成：資料到齊就顯示；等超過 OMS_BOOT_WAIT_MS 還沒到齊，先用這台電腦上次讀到的（或程式內建的）資料顯示大廳，
+//   資料到了再補上（首頁模式、影片、系統清單各自會補畫；廠區在下面補畫）。
+const OMS_BOOT_WAIT_MS = 2000;
 async function appInit() {
   const overlay = document.getElementById('sbLoadingOverlay');
-  const msg = document.getElementById('sbLoadingMsg');
-  const setMsg = t => { if (msg) msg.textContent = t; };
+  let shown = false;
+  const showLobby = why => {
+    if (shown) return;
+    shown = true;
+    if (overlay) overlay.style.display = 'none';
+    omsBootMark('大廳顯示', why);
+    try { initAuth(); } catch (e) { console.error('initAuth error:', e); }
+    setTimeout(omsBootSave, 0);
+  };
+  const timed = (name, p, info) => p.then(v => { omsBootMark(name, info(v)); return v; });
+  const redrawHome = () => { try { renderBuPanel(); if (typeof renderMapDots === 'function') renderMapDots(loadRegionConfig()); } catch (e) {} };
+  let facOk = false;
+  const timer = setTimeout(() => showLobby('等超過 ' + (OMS_BOOT_WAIT_MS / 1000) + ' 秒還沒到齊，先顯示（資料到了再補上）'), OMS_BOOT_WAIT_MS);
   try {
-    const hubModeP = Promise.all([loadHubHomeMode(), loadHubVideos(), loadOmsSystems()]);   // v319：系統清單一起讀（自己處理失敗，不會丟錯）
-    const facP = loadFactoriesFromDB();   // v315：廠區主檔改讀資料庫（自己處理失敗，不會丟錯）   // v309／v313：首頁模式、影片清單跟名單同時讀（兩支都自己處理失敗與逾時，不會丟錯）
-    // v323：登入前不再載工號名單（employees_picker）。
-    // v323-1（使用者 261112「請做V323-1」；人員資料保護計畫第一件做法 A）：登入前也不讀帳號名冊（oms_roster）；
-    //   登入用工號直接組帳號、Email 走 oms_login_resolve_email；身分一律登入後讀自己那一筆 synchub_profiles；
-    //   管理頁面要用的帳號名冊改在進 OMS 後（ensureFullEmployees）才讀。
-    // v267：異動紀錄(change_log)改到進 OMS(已過 Auth)後才載入(見 ensureFullEmployees)，以便對它上 RLS
-    await hubModeP;   // v309：大廳出現前就知道要不要顯示影片，畫面不會跳一下
-    await facP;
-    setMsg('完成');
-  } catch(e) {
-    setMsg('❌ 連線失敗：' + e.message);
+    // v309／v313／v319：首頁模式、影片清單、系統清單各自最多等 4 秒、各自處理失敗；v315：廠區主檔（v341-12 起也最多等 4 秒）
+    await Promise.all([
+      timed('首頁模式', loadHubHomeMode(), () => _hubHomeModeErr || '完成'),
+      timed('影片清單', loadHubVideos(), () => _hubVideoErr || '完成'),
+      timed('系統清單', loadOmsSystems(), () => _omsSysErr || '完成'),
+      timed('廠區主檔', loadFactoriesFromDB(4000), ok => { facOk = !!ok; return ok ? '完成' : (_facLoadErr || '讀不到'); })]);
+  } catch (e) {
     console.error('appInit error:', e);
-    setTimeout(() => { if (overlay) overlay.style.display='none'; initAuth(); }, 3000);
-    return;
+    omsBootMark('啟動讀取出錯', (e && e.message) || String(e));
   }
-  if (overlay) overlay.style.display = 'none';
-  initAuth();
+  clearTimeout(timer);
+  if (shown) { redrawHome(); omsBootMark('晚到的資料已補上'); setTimeout(omsBootSave, 0); }
+  else showLobby('資料到齊');
+  // 廠區主檔這次沒讀到（逾時或失敗）：畫面先用上次的資料，背景再試一次（最多等 20 秒），讀到就換成資料庫的
+  if (!facOk) setTimeout(async () => {
+    const ok = await loadFactoriesFromDB(20000);
+    omsBootMark('廠區主檔再試一次', ok ? '完成' : (_facLoadErr || '讀不到'));
+    if (ok) redrawHome();
+    omsBootSave();
+  }, 3000);
 }
 
 const FACTORIES_DEFAULT = [
@@ -7242,21 +7296,38 @@ function loadFactories() {
 }
 
 // v315：從資料庫讀廠區與事業群（成功＝改用資料庫；失敗＝維持快取或內建清單、首頁顯示紅字、廠區異動暫停）
-async function loadFactoriesFromDB() {
+// v341-12：這兩個讀取原本沒有時間上限（資料庫連上但不回應就一直等）。開頁時最多等 4 秒；
+//   其他時候（廠區異動、調整順序存檔後讀回）最多等 15 秒，超過就照原本「讀回失敗」的訊息處理。
+let _facLoadErr = '';   // 最近一次讀不到的原因；空字串＝讀得到
+async function sbSelectT(table, qs, ms) {
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), ms) : null;
+  try {
+    const res = await sbFetch(SB_URL + '/rest/v1/' + table + '?' + (qs || ''), { headers: sbHdr(), signal: ctl ? ctl.signal : undefined });
+    if (!res.ok) throw new Error('sbSelect ' + table + ': ' + await res.text());
+    return await res.json();
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('連線逾時（' + Math.round(ms / 1000) + ' 秒沒有回應）');
+    throw e;
+  } finally { if (timer) clearTimeout(timer); }
+}
+async function loadFactoriesFromDB(ms) {
+  const lim = ms || 15000;
   try {
     const [rows, bus] = await Promise.all([
-      sbSelect('oms_factories', 'select=' + FAC_COLS + '&order=sort_order.asc,code.asc'),
-      sbSelect('oms_business_units', 'select=code,name,color,sort_order,active&order=sort_order.asc,code.asc')]);
+      sbSelectT('oms_factories', 'select=' + FAC_COLS + '&order=sort_order.asc,code.asc', lim),
+      sbSelectT('oms_business_units', 'select=code,name,color,sort_order,active&order=sort_order.asc,code.asc', lim)]);
     if (!Array.isArray(rows) || rows.length === 0) throw new Error('廠區主檔讀到 0 筆');
     FACTORIES = rows.map(facFromRow);
     OMS_BUS = Array.isArray(bus) ? bus : [];
-    FACTORIES_SOURCE = 'db';
+    FACTORIES_SOURCE = 'db'; _facLoadErr = '';
     try { localStorage.setItem(OMS_FAC_CACHE_KEY, JSON.stringify({ at: Date.now(), rows, bus: OMS_BUS })); } catch (e) {}
     if (typeof refreshAllFactoryDropdowns === 'function') refreshAllFactoryDropdowns();
     if (typeof updateFacSourceBanner === 'function') updateFacSourceBanner();
     return true;
   } catch (e) {
     console.warn('[v315] 讀廠區主檔失敗', e);
+    _facLoadErr = String((e && e.message) || e).slice(0, 120);   // v341-12
     if (FACTORIES_SOURCE === 'db') FACTORIES_SOURCE = 'cache';   // 讀回失敗：畫面上是上次讀到的資料，改標唯讀
     if (typeof updateFacSourceBanner === 'function') updateFacSourceBanner();
     return false;
@@ -9037,6 +9108,21 @@ function mergeImportRow(imp, existing) {
   });
   return out;
 }
+// v341-11：Excel 裡的人目前在別的廠區（集團系統管理員／集團 HR 匯入時會把他搬到這個廠）。
+//   原本把他當成全新的人整筆覆蓋：Excel 空白的格子、Excel 沒有的欄位會把他原有的資料清成空白，人員分類空白會變成「正職」。
+//   改成跟本廠的人同一條規則：Excel 空白＝保留原來的資料。兩個欄位照舊（跟改之前一樣）：
+//   狀態空白算「在職」（在原廠可能是轉調）；結果是在職、Excel 又沒填離職日 → 離職日清空。工號用資料庫現有的寫法。
+function omsMergeMoveIn(imp, existing, code) {
+  const imp2 = Object.assign({}, imp, { _auto: Object.assign({}, imp._auto || {}) });
+  delete imp2._auto.status;
+  const out = Object.assign({}, existing, mergeImportRow(imp2, existing));
+  delete out._auto;
+  out.empId = existing.empId;
+  if ((out.status || '在職') === '在職' && !String(imp.leaveDate || '').trim()) out.leaveDate = '';
+  const f = FACTORIES.find(x => x.code === code);
+  out.factory = f ? f.code + ' - ' + f.name : code;
+  return out;
+}
 async function doBatchImport() {
   if (!currentFactory || !activeBatchData) return;
   const code = currentFactory.code;
@@ -9057,7 +9143,15 @@ async function doBatchImport() {
   const _visIds = omsVisitorIdSet(code);
   const _isVis = r => _visIds.has(String(r.empId || '').trim().toUpperCase());
   const postedSkip = activeBatchData.filter(_isVis);
-  const data = activeBatchData.filter(r => !_isVis(r));
+  // v341-11：Excel 裡目前在別廠的人（工號不分大小寫比）。其中正在派駐的人，資料庫不讓一般存檔改所屬廠區 → 略過並列出
+  const _otherById = {};
+  Object.keys(employees).forEach(fc => { if (fc === code) return; (employees[fc] || []).forEach(e => { if (e.empId) _otherById[String(e.empId).trim().toUpperCase()] = { fc, emp: e }; }); });
+  const _hereIds = new Set((employees[code] || []).map(e => e.empId).filter(Boolean));
+  const _otherOf = r => _hereIds.has(r.empId) ? null : (_otherById[String(r.empId || '').trim().toUpperCase()] || null);
+  const _isPostedElse = r => { const o = _otherOf(r); return !!(o && o.emp.postingFactory); };
+  const postedElse = activeBatchData.filter(r => !_isVis(r) && _isPostedElse(r));
+  const data = activeBatchData.filter(r => !_isVis(r) && !_isPostedElse(r));
+  const _moveIn = data.filter(r => _otherOf(r));
   // v272：先記下現有員工(by 工號)，供追加模式合併時用現有值補空欄（須在替換模式清表前擷取）
   const _existingById = {};
   (employees[code] || []).forEach(e => { if (e.empId) _existingById[e.empId] = Object.assign({}, e); });   // v337：存副本（原本存的是同一個物件，下面的迴圈先把 Excel 值蓋上去，合併時「空欄用原值補」就補不回來，已有的人空白格會被清空）
@@ -9066,12 +9160,20 @@ async function doBatchImport() {
   const _prevJob = {};      // v334：原本的職稱、職等
   (employees[code] || []).forEach(e => { if (e.empId) _prevJob[e.empId] = { t: (e.title || '').trim(), l: (e.level || '').trim() }; });
   let _writtenRows = [];    // v334：實際寫進去的資料（追加模式空欄會用現有值補）
+  let _okN = 0, _writeErr = '';   // v341-11：真的寫進資料庫幾筆、寫入失敗的原因
+  const _memObjs = [];            // v341-11：data 第 i 筆在畫面名單裡的那個物件（寫入失敗時還原用）
+  if (_moveIn.length) {
+    const _mvTxt = _moveIn.slice(0, 20).map(r => '• ' + (r.name || '') + '（' + r.empId + '）目前在 ' + _otherOf(r).fc).join('\n') + (_moveIn.length > 20 ? '\n…共 ' + _moveIn.length + ' 位' : '');
+    if (!confirm('這份 Excel 裡有 ' + _moveIn.length + ' 位目前在別的廠區：\n\n' + _mvTxt + '\n\n繼續匯入的話，這幾位會改成 ' + code + ' 的人（Excel 空白的欄位保留他原來的資料；狀態空白算在職）。\n\n確定繼續？（按取消＝這次整份都不匯入）')) return;
+  }
 
   document.getElementById('batchImportBtn').disabled = true;
   document.getElementById('batchLog').textContent = '';
   batchLogMsg('開始匯入 · ' + code + ' · ' + data.length + ' 筆...');
   if (activeBatchBirthWarn.length) batchLogMsg('⚠ 出生年月看不懂 ' + activeBatchBirthWarn.length + ' 筆，不帶入（原有的保留）：' + activeBatchBirthWarn.join('、'), 'log-warn');   // v337
   if (postedSkip.length) batchLogMsg('派駐人員，略過 ' + postedSkip.length + ' 筆（' + postedSkip.slice(0, 20).map(r => r.empId).join('、') + (postedSkip.length > 20 ? '…' : '') + '）：他們的資料由所屬廠區維護，這裡不新增、不覆蓋', 'log-warn');
+  if (postedElse.length) batchLogMsg('在別廠而且正在派駐，略過 ' + postedElse.length + ' 筆（' + postedElse.slice(0, 20).map(r => r.empId).join('、') + (postedElse.length > 20 ? '…' : '') + '）：派駐中的人不能用匯入改所屬廠區，請先結束派駐', 'log-warn');   // v341-11
+  if (activeBatchDateWarn.length) batchLogMsg('⚠ 到職日／離職日看不懂 ' + activeBatchDateWarn.length + ' 筆，不帶入（原有的保留）：' + activeBatchDateWarn.join('、'), 'log-warn');   // v341-11
 
   // v242: 依選擇的匯入模式執行
   const importMode = (document.querySelector('input[name="importMode"]:checked') || {}).value || 'upsert';
@@ -9116,10 +9218,12 @@ async function doBatchImport() {
     const pos = (employees[code] || []).findIndex(e => e.empId && e.empId === row.empId);
     // v337：畫面上的資料也用合併後的值（空白格、自動預設值不蓋掉原值；跟寫進資料庫的一致）
     const _exS = _existingById[row.empId];
-    const _mem = (pos >= 0 && _exS) ? mergeImportRow(row, _exS) : row;
+    const _mvS = (pos < 0) ? _otherOf(row) : null;   // v341-11：目前在別廠的人
+    const _mem = (pos >= 0 && _exS) ? mergeImportRow(row, _exS) : (_mvS ? omsMergeMoveIn(row, _mvS.emp, code) : row);
     delete _mem._auto;
     if (pos >= 0) employees[code][pos] = Object.assign(employees[code][pos], _mem);
     else employees[code].push(_mem);
+    _memObjs.push(pos >= 0 ? employees[code][pos] : _mem);   // v341-11
     imported++;
     const pct = Math.round((imported / data.length) * 100);
     document.getElementById('batchProgressBar').style.width = pct + '%';
@@ -9139,22 +9243,48 @@ async function doBatchImport() {
     // v272：追加模式合併——空欄用現有值補回、不覆蓋成空；替換模式維持全覆蓋
     const newRows = data.map(emp => {
       const ex = (importMode !== 'replace') ? _existingById[emp.empId] : null;
-      return employeeToSbRow(ex ? mergeImportRow(emp, ex) : emp, code);
+      const mv = ex ? null : _otherOf(emp);   // v341-11：目前在別廠的人，空白欄保留他原來的資料
+      return employeeToSbRow(ex ? mergeImportRow(emp, ex) : (mv ? omsMergeMoveIn(emp, mv.emp, code) : emp), code);
     });
     _writtenRows = newRows;   // v334
     const BATCH = 50;
     for (let j = 0; j < newRows.length; j += BATCH) {
       const chunk = newRows.slice(j, j + BATCH);
       await omsUpsertEmployees(chunk); // 工號衝突就更新（v325-2：廠區 HR 走存檔函式）
+      _okN = Math.min(j + BATCH, newRows.length);   // v341-11
       batchLogMsg('✓ 已寫入 ' + Math.min(j + BATCH, newRows.length) + ' / ' + newRows.length + ' 筆');
     }
     batchLogMsg('✓ Supabase 寫入完成！', 'log-done');
     sbWriteOk = true;
   } catch(e) {
-    batchLogMsg('⚠️ Supabase 寫入失敗：' + e.message, 'log-warn');
+    _writeErr = (e && e.message) || String(e);
+    batchLogMsg('⚠️ Supabase 寫入失敗：' + _writeErr, 'log-warn');
+  }
+  // v341-11：原本寫入失敗只多印上面那一行，接著照樣顯示「匯入完成」，畫面名單也留著沒寫進資料庫的資料。
+  //   改成：沒寫進去的那幾筆從畫面還原（已有的人還原成匯入前、新的人拿掉），清楚寫「沒有完成」，Excel 留著可以再按一次。
+  _writtenRows = _writtenRows.slice(0, _okN);
+  const _okData = new Set(data.slice(0, _okN));
+  if (_writeErr) {
+    sbWriteOk = _okN > 0;   // 有寫進去的那幾批，資產提醒、職務歷程照記
+    const _okObjs = new Set(_memObjs.slice(0, _okN));
+    for (let i = _okN; i < _memObjs.length; i++) {
+      const o = _memObjs[i];
+      if (!o || _okObjs.has(o)) continue;
+      const snap = _existingById[data[i].empId];
+      if (snap) { Object.keys(o).forEach(k => { delete o[k]; }); Object.assign(o, snap); }
+      else { const p = (employees[code] || []).indexOf(o); if (p >= 0) employees[code].splice(p, 1); }
+    }
+    const _okIds = new Set(data.slice(0, _okN).map(r => r.empId));
+    for (let i = suspectDup.length - 1; i >= 0; i--) if (!_okIds.has(suspectDup[i].impId)) suspectDup.splice(i, 1);
+  }
+  {
+    const _mvOk = _moveIn.filter(r => _okData.has(r));   // 從別廠轉進來、而且真的寫進去的人：從原廠的畫面名單拿掉
+    _mvOk.forEach(r => { const o = _otherOf(r); if (!o) return; const p = (employees[o.fc] || []).indexOf(o.emp); if (p >= 0) employees[o.fc].splice(p, 1); });
+    if (_mvOk.length) batchLogMsg('從別的廠區轉入 ' + _mvOk.length + ' 位（' + _mvOk.slice(0, 20).map(r => r.empId + ' 原在 ' + _otherOf(r).fc).join('、') + (_mvOk.length > 20 ? '…' : '') + '）：Excel 空白的欄位保留原來的資料', 'log-warn');
   }
   batchLogMsg('━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  batchLogMsg('✓ 匯入完成！共 ' + imported + ' 筆', 'log-done');
+  if (_writeErr) batchLogMsg('✗ 匯入沒有完成：' + data.length + ' 筆裡寫進資料庫 ' + _okN + ' 筆，其餘 ' + (data.length - _okN) + ' 筆沒有寫入（畫面上這幾筆已還原）。排除原因後可以再按一次「開始匯入」。', 'log-warn');
+  else batchLogMsg('✓ 匯入完成！共 ' + imported + ' 筆', 'log-done');
   // v282：疑似重複提示（姓名相同、工號不同 → 可能同名不同人；已照工號各自建立、未合併）
   if (suspectDup.length) {
     batchLogMsg('⚠️ 疑似重複 ' + suspectDup.length + ' 筆（姓名相同但工號不同，請人工確認是否同一人）', 'log-warn');
@@ -9166,7 +9296,7 @@ async function doBatchImport() {
   }
   // v333：這次改成離職／轉調／留停的人（跟匯入前比）→ 查 EAM 名下資產件數
   if (sbWriteOk) {
-    const toAsset = data.filter(emp => { const p = _prevStatus[emp.empId]; return p != null && OMS_ASSET_STATUSES.indexOf(emp.status) >= 0 && p !== emp.status; })
+    const toAsset = data.filter(emp => { const p = _prevStatus[emp.empId]; return _okData.has(emp) && p != null && OMS_ASSET_STATUSES.indexOf(emp.status) >= 0 && p !== emp.status; })
       .map(emp => ({ empId: emp.empId, name: emp.name }));
     if (toAsset.length) {
       const at = await omsAssetRemind(toAsset);
@@ -9182,6 +9312,20 @@ async function doBatchImport() {
       if (jt) batchLogMsg(jt, /^⚠/.test(jt) ? 'log-warn' : 'log-ok');
       try { await omsLoadPostingHistory(); } catch (e) {}
     }
+  }
+  if (_writeErr) {   // v341-11：寫入失敗＝不亮完成、不清 Excel、按鈕可以再按
+    const _n = (employees[code] || []).length;
+    document.getElementById('batchProgressBar').style.width = (data.length ? Math.round(_okN / data.length * 100) : 0) + '%';
+    document.getElementById('batchProgressLabel').textContent = '匯入沒有完成 ✗ 寫進資料庫 ' + _okN + ' / ' + data.length;
+    document.getElementById('batchDone').textContent = _okN;
+    document.getElementById('batchExist').textContent = _n;
+    document.getElementById('batchImportBtn').disabled = false;
+    refreshEmpTable(code);
+    renderBuPanel();
+    document.getElementById('completedCount').textContent = _n;
+    document.getElementById('empCount').textContent = _n;
+    showToast('匯入沒有完成：寫入資料庫失敗（寫進 ' + _okN + ' / ' + data.length + '）', 'error');
+    return;
   }
   document.getElementById('batchProgressLabel').textContent = '匯入完成 ✓ ' + imported + ' / ' + data.length + '（100%）';
   document.getElementById('batchDone').textContent = imported;
@@ -9207,6 +9351,7 @@ async function doBatchImport() {
 // ===================================================================================================
 let activeBatchCols = [];        // 這次 Excel 有的欄位（parseExcelBinary 記下）
 let activeBatchBirthWarn = [];   // v337：這次 Excel 出生年月看不懂、沒帶入的（工號「原字」）
+let activeBatchDateWarn = [];    // v341-11：這次 Excel 到職日／離職日看不懂、沒帶入的（工號 欄名「原字」）
 let activeBatchFile = '';
 let imState = null;
 const IM_LABEL = { company: '公司', name: '姓名', supervisor: '直屬主管工號', engName: '英文名', joinDate: '到職日',
@@ -9442,8 +9587,13 @@ async function imApply() {
   const notes = [];     // 其他：只記原因
   // 新進
   S.news.forEach(n => {
-    const r = Object.assign({}, n.row);
+    let r = Object.assign({}, n.row);
     if (!r.status) r.status = '在職';
+    if (n.fromFac) {   // v341-11：目前在別廠的人，Excel 空白的欄位保留他原來的資料（原本整筆覆蓋）
+      const _id = String(r.empId || '').trim().toUpperCase();
+      const _exO = (employees[n.fromFac] || []).find(x => x.empId && String(x.empId).trim().toUpperCase() === _id);
+      if (_exO) r = omsMergeMoveIn(r, _exO, code);
+    }
     const ch = Object.keys(IM_LABEL).filter(k => !omsFP.hiddenJs.has(k) && imNorm(k, r[k])).map(k => ({ field: IM_LABEL[k], key: k, old: '', new: imNorm(k, r[k]) }));
     upserts.push({ empId: r.empId, merged: r, isNew: true,
       log: { action: '新增', changes: ch.concat(n.fromFac ? [{ field: '轉入比對', old: '', new: '原在 ' + n.fromFac + '，轉入本廠' }] : []) } });
@@ -10102,6 +10252,43 @@ function parseExcelBinary(buffer, fileName) {
     return (p && p.y >= 1900 && p.y <= new Date().getFullYear() && p.m >= 1 && p.m <= 12) ? (p.y + '/' + String(p.m).padStart(2, '0')) : '';
   };
   const _birthWarn = [];   // v337：看不懂的出生年月（工號「原字」）
+  // v341-11：到職日、離職日也讀日期格子的原始值，回傳 YYYY-MM-DD。
+  //   原本照格子「顯示的字」讀：格子格式是 日/月/年 時（05/03/2024＝3 月 5 日），程式和資料庫都當成 月/日/年 → 存成 5 月 3 日；日大於 12 時資料庫拒收。
+  //   文字格子：年在前的直接轉；四碼年在後的，分得出哪個是月才轉（同出生年月的規則）；其餘看不懂＝不帶入並列出（原有的保留）。
+  const _dateWarn = [];
+  const dateCellYMD = (i, col, rawTxt, empId, label) => {
+    if (col < 0) return '';
+    const pad = n => String(n).padStart(2, '0');
+    const ok = (y, m, d) => {
+      y = +y; m = +m; d = +d;
+      if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+      const t = new Date(Date.UTC(y, m - 1, d));
+      return (t.getUTCMonth() === m - 1 && t.getUTCDate() === d) ? (y + '-' + pad(m) + '-' + pad(d)) : '';
+    };
+    if (_wsN && _rng) {
+      const cell = _wsN[XLSX.utils.encode_cell({ r: _rng.s.r + i, c: _rng.s.c + col })];
+      if (cell && cell.t === 'n' && cell.z && XLSX.SSF.is_date(cell.z)) {
+        const p = XLSX.SSF.parse_date_code(cell.v);
+        const v0 = p ? ok(p.y, p.m, p.d) : '';
+        if (v0) return v0;
+      }
+    }
+    const t = String(rawTxt || '').trim();
+    if (!t) return '';
+    let m = t.match(/^(\d{4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})\s*日?(?:[\sT].*)?$/) || t.match(/^((?:19|20)\d{2})(\d{2})(\d{2})$/);
+    let v = m ? ok(m[1], m[2], m[3]) : '';
+    if (!v) {
+      m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]((?:19|20)\d{2})$/);
+      if (m) {
+        const a = +m[1], b = +m[2];
+        if (a === b) v = ok(m[3], a, b);
+        else if (a > 12 && b <= 12) v = ok(m[3], b, a);
+        else if (b > 12 && a <= 12) v = ok(m[3], a, b);
+      }
+    }
+    if (!v) _dateWarn.push(empId + ' ' + label + '「' + t + '」');
+    return v;
+  };
 
   // v339：申請表的「必填／選填」說明列、「範例」列不是員工，跳過
   const _hint339 = v => /^(必填|選填|必填·|選填·)/.test(v);
@@ -10126,7 +10313,7 @@ function parseExcelBinary(buffer, fileName) {
       company: _impGroup, factory: get(row,idx.factory),   // v335：公司＝匯入廠區的事業群，不讀 Excel 公司欄
       name, empId,
       supervisor: get(row,idx.supervisor), engName: get(row,idx.engName),
-      joinDate: get(row,idx.joinDate),     department: get(row,idx.department),
+      joinDate: dateCellYMD(i, idx.joinDate, get(row,idx.joinDate), empId, '到職日'),     department: get(row,idx.department),   // v341-11
       mail: get(row,idx.mail),             title: get(row,idx.title),
       level: get(row,idx.level),
       status:   normalizeStatus(get(row,idx.status)) || '在職',
@@ -10135,7 +10322,7 @@ function parseExcelBinary(buffer, fileName) {
       account:  normalizeAccount(get(row,idx.account)),
       gender:   normalizeGender(get(row,idx.gender)),
       birth:    _bYM,   // v337
-      leaveDate: get(row,idx.leaveDate),
+      leaveDate: dateCellYMD(i, idx.leaveDate, get(row,idx.leaveDate), empId, '離職日'),   // v341-11
       education: normalizeEducation(get(row,idx.education)),
       remark: get(row,idx.remark) || ('Excel匯入·' + new Date().toISOString().slice(0,10)),
     });
@@ -10146,12 +10333,17 @@ function parseExcelBinary(buffer, fileName) {
   activeBatchData = parsed;
   activeBatchCols = _cols325; activeBatchFile = fileName || '';   // v325
   activeBatchBirthWarn = _birthWarn;   // v337
+  activeBatchDateWarn = _dateWarn;     // v341-11
   document.getElementById('excelLoadedBar').style.display = 'flex';
   document.getElementById('excelLoadedInfo').textContent =
     '✓ 已讀取「' + fileName + '」· 工作表：' + usedSheet + ' · 共 ' + parsed.length + ' 筆' +
     (_skip339 ? ' · 已跳過說明列／範例列 ' + _skip339 + ' 列' : '') +   // v339
     (_birthWarn.length ? ' · ⚠ 出生年月看不懂 ' + _birthWarn.length + ' 筆，這幾筆不帶入出生年月（原有的保留）：' + _birthWarn.slice(0, 10).join('、') + (_birthWarn.length > 10 ? '…' : '') : '');
   if (_birthWarn.length) showToast('出生年月看不懂 ' + _birthWarn.length + ' 筆，不帶入（見檔名旁說明）', 'error');
+  if (_dateWarn.length) {   // v341-11
+    document.getElementById('excelLoadedInfo').textContent += ' · ⚠ 到職日／離職日看不懂 ' + _dateWarn.length + ' 筆，這幾筆不帶入（原有的保留）：' + _dateWarn.slice(0, 10).join('、') + (_dateWarn.length > 10 ? '…' : '');
+    showToast('到職日／離職日看不懂 ' + _dateWarn.length + ' 筆，不帶入（見檔名旁說明）', 'error');
+  }
   document.getElementById('batchTotal').textContent = parsed.length;
   document.getElementById('batchProgressLabel').textContent = '已解析 ' + parsed.length + ' 筆 · 點擊「開始匯入」';
   document.getElementById('batchImportBtn').disabled = false;
@@ -10161,6 +10353,7 @@ function clearExcelData() {
   activeBatchData = null;
   activeBatchCols = []; activeBatchFile = '';   // v325
   activeBatchBirthWarn = [];   // v337
+  activeBatchDateWarn = [];    // v341-11
   document.getElementById('excelLoadedBar').style.display = 'none';
   document.getElementById('excelLoadedInfo').textContent = '—';
   if (currentFactory) refreshBatchPanel(currentFactory.code);
@@ -12699,15 +12892,72 @@ function viewEmpLog(code, empId, empName) {
   document.getElementById('logModalOverlay').classList.add('show');
 }
 
+// ====== v341-12：啟動紀錄（SyncHub 健檢報告書 261209 建議 3）======
+//   每次開頁把每一步花多久記在這台電腦（localStorage，最多留 30 次；只有時間、檔名、資料表名，沒有人的資料）。
+//   下次又卡住時，在瀏覽器主控台打 omsBootLog() 就看得到卡在哪一步（文字也會複製到剪貼簿）。
+const OMS_BOOT_KEY = 'synchub_boot_log_v1';
+const _omsBoot = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), at: new Date().toLocaleString('zh-TW', { hour12: false }), steps: [], loaded: false };
+function omsBootMark(name, info) {
+  try { _omsBoot.steps.push({ s: name, ms: Math.round(performance.now()), i: info ? String(info).slice(0, 120) : '' }); } catch (e) {}
+}
+function omsBootSave() {
+  try {
+    const base = u => { const p = String(u).split('?')[0].split('/'); return p[p.length - 1] || String(u).slice(0, 40); };
+    const slow = (performance.getEntriesByType ? performance.getEntriesByType('resource') : [])
+      .map(r => ({ n: base(r.name), ms: Math.round(r.duration), kb: r.transferSize ? Math.round(r.transferSize / 1024) : 0 }))
+      .filter(r => r.ms >= 1000).sort((a, b) => b.ms - a.ms).slice(0, 10);
+    const pending = Array.from(document.images || []).filter(i => i.getAttribute('src') && !i.complete).map(i => base(i.src)).slice(0, 12);
+    const c = navigator.connection || {};
+    const rec = { id: _omsBoot.id, at: _omsBoot.at, ver: APP_VER, steps: _omsBoot.steps, slow, pending,
+      net: c.effectiveType ? (c.effectiveType + (c.downlink ? ' ' + c.downlink + 'Mbps' : '')) : '' };
+    let all = [];
+    try { all = JSON.parse(localStorage.getItem(OMS_BOOT_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(all)) all = [];
+    all = all.filter(x => x && x.id !== rec.id);
+    all.push(rec);
+    if (all.length > 30) all = all.slice(-30);
+    localStorage.setItem(OMS_BOOT_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+function omsBootLog(n) {
+  let all = [];
+  try { all = JSON.parse(localStorage.getItem(OMS_BOOT_KEY) || '[]'); } catch (e) {}
+  if (!Array.isArray(all) || !all.length) return '還沒有啟動紀錄';
+  const sec = ms => (ms / 1000).toFixed(1) + ' 秒';
+  const txt = all.slice(-(n || 10)).map(r => {
+    const lines = ['【' + r.at + '　' + r.ver + (r.net ? '　' + r.net : '') + '】'];
+    (r.steps || []).forEach(x => lines.push('  ' + sec(x.ms) + '　' + x.s + (x.i ? '：' + x.i : '')));
+    (r.slow || []).forEach(x => lines.push('  慢：' + x.n + '　' + sec(x.ms) + (x.kb ? '　' + x.kb + ' KB' : '')));
+    if ((r.pending || []).length) lines.push('  還沒下載完的圖：' + r.pending.join('、'));
+    return lines.join('\n');
+  }).join('\n\n');
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
+  return txt;
+}
+
 // --- 初始化（v230: 先連 Supabase，再呼叫 initAuth）---
-window.addEventListener('load', async () => {
+// v341-12（SyncHub 健檢報告書 261209 問題 1）：原本掛在 load 事件＝頁面上 9 張圖全部下載完才開始啟動，
+//   任何一張圖很慢或停住，畫面就一直停在「正在連線…」（使用者 261209 錄到兩張圖示各 33、34 秒）。
+//   改成網頁本體就緒就啟動，不等圖片。setTimeout 0＝讓其他「網頁本體就緒」時要做的事先做完（跟原本的先後一樣）。
+async function omsBootStart() {
+  omsBootMark('開始啟動');
   loadAuthSession();                              // v264：還原本分頁的 Auth JWT
   // v315-2：重新整理後憑證可能已過期或快過期 → 先續期再載資料（網路斷線就照舊往下，不擋畫面）
   let expired = false;
-  if (_omsJWT) { try { await ensureFreshToken(true); } catch (e) {} expired = !_omsJWT; scheduleTokenRefresh(); }
+  if (_omsJWT) {
+    // v341-12：續期最多等 4 秒（原本沒有上限）；超過就先往下走，續期本身不取消，之後的讀取被退回時會接著等它
+    let late = false;
+    try { await Promise.race([ensureFreshToken(true), new Promise(r => setTimeout(() => { late = true; r(); }, 4000))]); } catch (e) {}
+    omsBootMark('憑證續期', late ? '超過 4 秒，先往下走' : (_omsJWT ? '完成' : '已失效'));
+    expired = !_omsJWT; scheduleTokenRefresh();
+  }
   await appInit();
   if (expired) showSyncHubToast('登入已過期，請再點一次 OMS、重新輸入密碼', 8000);   // 續期被拒：畫面載完再提示
-});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { omsBootMark('網頁本體就緒'); setTimeout(omsBootStart, 0); });
+else setTimeout(omsBootStart, 0);
+window.addEventListener('load', () => { _omsBoot.loaded = true; omsBootMark('圖片全部下載完'); omsBootSave(); });
+[30, 120, 300, 600].forEach(sec => setTimeout(() => { if (!_omsBoot.loaded) { omsBootMark('過了 ' + sec + ' 秒，圖片還沒全部下載完'); omsBootSave(); } }, sec * 1000));
 
 
 // ============ 新增使用者：員工搜尋 ============
@@ -12793,16 +13043,18 @@ document.addEventListener('click', e => {
 //   首頁與授權頁同一個順序（使用者 261101 定「要跟隨首頁的順序」的同一精神）。
 // ============================================================
 const OMS_SYSTEMS_DEFAULT = [
-  { code: 'OMS',  name: '組織主檔系統',     url: '', icon: 'icon_oms.png',   status: 'live',   soonMsg: '', inAccess: true, sort: 10 },
-  { code: 'QMS',  name: '品質管理系統',     url: 'https://qms.syncmold.com.tw', icon: 'icon_qms.png', status: 'live', soonMsg: '', inAccess: true, sort: 20 },
-  { code: 'PMP',  name: '專案管理平台',     url: '', icon: 'icon_pmp.png',   status: 'soon',   soonMsg: 'PMP 專案管理平台即將上線，敬請期待', inAccess: true, sort: 30 },
-  { code: 'CFS',  name: '客戶回饋系統',     url: '', icon: 'icon_cfs.png',   status: 'soon',   soonMsg: 'CFS 客戶回饋系統即將上線，敬請期待', inAccess: true, sort: 40 },
-  { code: 'MHR',  name: '製造履歷系統',     url: 'https://mhr.syncmold.com.tw', icon: 'icon_mhr.png', status: 'live', soonMsg: '', inAccess: true, sort: 50 },
-  { code: 'GHG',  name: '溫室氣體盤查系統', url: 'https://ghg.syncmold.com.tw', icon: 'icon_ghg.png', status: 'live', soonMsg: '', inAccess: true, sort: 60 },
+  { code: 'OMS',  name: '組織主檔系統',     url: '', icon: 'icon_oms.webp',   status: 'live',   soonMsg: '', inAccess: true, sort: 10 },
+  { code: 'QMS',  name: '品質管理系統',     url: 'https://qms.syncmold.com.tw', icon: 'icon_qms.webp', status: 'live', soonMsg: '', inAccess: true, sort: 20 },
+  { code: 'PMP',  name: '專案管理平台',     url: '', icon: 'icon_pmp.webp',   status: 'soon',   soonMsg: 'PMP 專案管理平台即將上線，敬請期待', inAccess: true, sort: 30 },
+  { code: 'CFS',  name: '客戶回饋系統',     url: '', icon: 'icon_cfs.webp',   status: 'soon',   soonMsg: 'CFS 客戶回饋系統即將上線，敬請期待', inAccess: true, sort: 40 },
+  { code: 'MHR',  name: '製造履歷系統',     url: 'https://mhr.syncmold.com.tw', icon: 'icon_mhr.webp', status: 'live', soonMsg: '', inAccess: true, sort: 50 },
+  { code: 'GHG',  name: '溫室氣體盤查系統', url: 'https://ghg.syncmold.com.tw', icon: 'icon_ghg.webp', status: 'live', soonMsg: '', inAccess: true, sort: 60 },
   { code: 'SOP',  name: '標準作業程序系統', url: 'https://sop.syncmold.com.tw',  icon: 'icon_sop.webp',  status: 'live', soonMsg: '', inAccess: true, sort: 70 },
   { code: 'CAPA', name: '矯正預防措施系統', url: 'https://capa.syncmold.com.tw', icon: 'icon_capa.webp', status: 'live', soonMsg: '', inAccess: true, sort: 80 },
   { code: 'EAM',  name: '企業資產管理系統', url: '', icon: '',               status: 'hidden', soonMsg: '', inAccess: true, sort: 90 },  // v317：EAM 授權欄（EAM 登入查 systems 含 "EAM"，大寫）
 ];
+// v341-13：內建清單的圖示改成 640 像素 WebP（每張 13～35 KB；原本 PNG 1254 像素各約 1 MB，畫面上最大只用到約 390 像素）。
+//   實際顯示照資料庫 oms_systems.icon；資料庫讀不到時才用上面這份。
 const OMS_SYS_ICON_BASE = 'https://synchub.syncmold.com.tw/';   // v331：原本寫死個人帳號的 github.io/HUB/（倉庫搬組織後會 404）
 const OMS_SYS_CACHE_KEY = 'oms_systems_v1';
 const OMS_SYS_STATUS = { live: '上線', soon: '即將上線', hidden: '不顯示' };
@@ -12865,7 +13117,8 @@ function renderHubGrid() {
   g.style.setProperty('--gkm', Math.min(1, H(4) / H(rm)).toFixed(3));
   g.innerHTML = list.map(s =>
     '<div class="synchub-app" onclick="hubOpenSystem(\'' + esc(s.code) + '\')" title="' + esc(s.name) + '">' +
-    '<img src="' + esc(OMS_SYS_ICON_BASE + encodeURIComponent(s.icon)) + '" class="synchub-app-icon" alt="' + esc(s.code) + '"></div>').join('');
+    '<div class="synchub-app-ph"><div class="synchub-app-code">' + esc(s.code) + '</div><div class="synchub-app-name">' + esc(s.name) + '</div></div>' +   // v341-13
+    '<img src="' + esc(OMS_SYS_ICON_BASE + encodeURIComponent(s.icon)) + '" class="synchub-app-icon" alt="' + esc(s.code) + '" onload="this.parentNode.classList.add(\'ic-ok\')" onerror="this.style.display=\'none\'"></div>').join('');
 }
 async function hubOpenSystem(code) {
   const s = OMS_SYSTEMS.find(x => x.code === code); if (!s) return;
@@ -12974,7 +13227,7 @@ function renderSysListMgmt() {
       '首頁：「上線」點卡片開網址（OMS 是進 OMS 本身；「大廳免打密碼」打勾的系統，已登入的人點卡片會先發一次性的票再開網址，對方系統換票後不用再打密碼）；「即將上線」點卡片跳提示；「不顯示」首頁沒有這張卡。首頁卡片與授權頁勾選欄都照這裡的順序。<br>' +
       '改了之後，大家下次打開或重新整理首頁就會看到；系統資料授權頁重新打開就會看到新的勾選欄。<br>' +
       '代號建立後不能改（授權紀錄用代號存）。要刪除：按「編輯」→「刪除這個系統」；只有沒被用到的才刪得掉（有人被授權、大廳發過票、廠區開通清單或首頁影片用到的會被擋下並說原因），OMS 本身不能刪。被用到的不用了就改成「不顯示」，授權頁的勾選欄也可以拿掉，已經勾過的人資料會保留。<br>' +   // v338
-      '新系統的圖標請先把圖檔交給 DTO 放上網站，這裡填檔名（例 icon_qms.png）。新系統要自己讀 OMS 授權（勾選的代號）才會擋沒有權限的人。</div>';
+      '新系統的圖標請先把圖檔交給 DTO 放上網站，這裡填檔名（例 icon_qms.webp；請給 640 像素左右的 WebP，檔案才不會太大）。新系統要自己讀 OMS 授權（勾選的代號）才會擋沒有權限的人。</div>';
 }
 // v319-1（使用者 261106「那我怎麼知道是如何排列?」）：清單上方加「首頁預覽」——縮小圖標照首頁一列 4 張排出來，
 //   跟首頁同一個來源（hubShownSystems）；調順序、改狀態存檔後就跟著變。即將上線的卡片加小標。
@@ -13015,7 +13268,7 @@ function hsmFormHtml() {
       '<div>' + lab('首頁') + '<select id="hsmStatus" style="' + inp + 'width:100%;">' + ['live', 'soon', 'hidden'].map(k => '<option value="' + k + '"' + (f.status === k ? ' selected' : '') + '>' + OMS_SYS_STATUS[k] + '</option>').join('') + '</select></div>' +
       '<div style="grid-column:1/-1;">' + lab('網址（https:// 開頭；「上線」一定要填' + (f.code === 'OMS' ? '，OMS 不用填' : '') + '）') + '<input id="hsmUrl" value="' + esc(f.url) + '" placeholder="https://" style="' + inp + 'width:100%;box-sizing:border-box;"></div>' +
       '<div>' + lab('圖標檔名（HUB 網站上，icon_ 開頭；上線或即將上線一定要有）') +
-        '<div style="display:flex;align-items:center;gap:8px;"><input id="hsmIcon" value="' + esc(f.icon) + '" placeholder="icon_xxx.png" oninput="hsmIconPreview()" style="' + inp + 'flex:1;min-width:0;">' +
+        '<div style="display:flex;align-items:center;gap:8px;"><input id="hsmIcon" value="' + esc(f.icon) + '" placeholder="icon_xxx.webp" oninput="hsmIconPreview()" style="' + inp + 'flex:1;min-width:0;">' +
         '<img id="hsmIconPrev" src="' + esc(iconSrc) + '" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:6px;background:#16233D;padding:2px;' + (iconSrc ? '' : 'visibility:hidden;') + '" onerror="this.style.visibility=\'hidden\'" onload="this.style.visibility=\'visible\'"></div></div>' +
       '<div>' + lab('即將上線時的提示（空白＝「代號 名稱即將上線，敬請期待」）') + '<input id="hsmSoon" value="' + esc(f.soonMsg) + '" maxlength="60" style="' + inp + 'width:100%;box-sizing:border-box;"></div>' +
       '<div style="display:flex;align-items:flex-end;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding-bottom:7px;"><input type="checkbox" id="hsmAccess"' + (f.inAccess ? ' checked' : '') + '>系統資料授權頁要有這一欄勾選</label></div>' +
@@ -14165,19 +14418,38 @@ async function saAddPerson(empId) {
   }
 }
 
-async function saToggleSystem(empId, sysCode, checked) {
+// v341-11：原本每勾一下，是拿「這個分頁記得的整組系統」加減後整組寫回：
+//   ①第一下還沒存完就勾第二下 → 第二下從舊的那組算，資料庫只留第二下，畫面上兩個框卻都勾著；
+//   ②兩個管理員各開一頁改同一個人 → 後存的把先存的蓋掉。
+//   改成：同一個人的勾選一筆一筆排隊存；每一筆存之前先讀資料庫現在的值，只加／減這一個系統。
+const _saToggleQ = {};
+function saToggleSystem(empId, sysCode, checked) {
+  const run = () => saToggleSystemDo(empId, sysCode, checked);
+  const p = (_saToggleQ[empId] || Promise.resolve()).then(run, run);
+  _saToggleQ[empId] = p;
+  p.finally(() => { if (_saToggleQ[empId] === p) delete _saToggleQ[empId]; });
+  return p;
+}
+async function saToggleSystemDo(empId, sysCode, checked) {
   const row = systemAccessRows.find(x => x.emp_id === empId);
   if (!row) return;
-  const set = new Set(row.systems);
-  if (checked) set.add(sysCode); else set.delete(sysCode);
-  // v295：清單內照固定順序、清單外的既有代碼一律保留（原本用過濾會把不在 SYNCHUB_SYSTEMS
-  // 的舊值默默丟掉＝260925「編 admin 存檔清空 systems」的根因；畫面沒有它的勾選框、更不該動它）
-  const listed = SYNCHUB_SYSTEMS.map(s => s.code);
-  const newSystems = listed.filter(c => set.has(c))
-    .concat([...set].filter(c => !listed.includes(c)));
   try {
+    const cur = await sbSelect('oms_system_access', 'select=systems&emp_id=eq.' + encodeURIComponent(empId));
+    if (!Array.isArray(cur) || !cur.length) throw new Error('這個人已經不在授權名單（可能剛被移除），請重新整理這一頁');
+    const base = Array.isArray(cur[0].systems) ? cur[0].systems : (typeof cur[0].systems === 'string' ? saSafeParseArr(cur[0].systems) : []);
+    const set = new Set(base);
+    if (checked) set.add(sysCode); else set.delete(sysCode);
+    // v295：清單內照固定順序、清單外的既有代碼一律保留（原本用過濾會把不在 SYNCHUB_SYSTEMS
+    // 的舊值默默丟掉＝260925「編 admin 存檔清空 systems」的根因；畫面沒有它的勾選框、更不該動它）
+    const listed = SYNCHUB_SYSTEMS.map(s => s.code);
+    const newSystems = listed.filter(c => set.has(c))
+      .concat([...set].filter(c => !listed.includes(c)));
     await sbUpsert('oms_system_access', [{ factory_code: row.factory_code, emp_id: row.emp_id, name: row.name, eng_name: row.eng_name, dept: row.dept, title: row.title, email: row.email, systems: newSystems, updated_at: new Date().toISOString() }], 'emp_id');
+    // 資料庫的值跟這一頁記得的不一樣＝別人剛改過 → 存完把這一列重畫成最新的
+    const _mine = new Set(row.systems || []); if (checked) _mine.add(sysCode); else _mine.delete(sysCode);
+    const _diff = _mine.size !== newSystems.length || newSystems.some(c => !_mine.has(c));
     row.systems = newSystems;
+    if (_diff) { renderSystemAccessTable(); showToast('這個人的授權剛被別人改過，已顯示最新的內容', 'ok'); }
   } catch (e) {
     console.error('[system_access] toggle failed:', e);
     showToast('更新失敗：' + e.message, 'error');
@@ -18172,7 +18444,7 @@ async function fcDoReopen() {
       if (canFold) {
         if (!r.classList.contains('m-fold')) r.classList.add('m-fold');
         const plain = data.filter(c => (c.textContent || '').trim() && !c.querySelector('button,input,select,textarea,a,[onclick]') && !c.classList.contains('m-ck'));
-        const PRI = ['姓名', '異動時間', '異動類型', '工號', '帳號', '代號', '名稱', '影片', '廠區', '角色'];
+        const PRI = ['姓名', '異動時間', '異動類型', '工號', '廠區', '帳號', '代號', '名稱', '影片', '角色'];   // v341-8：廠區排在帳號前
         const NSUM = t.id === 'usersTable' ? 4 : 3;   // v341-6：角色權限多一格「角色」
         let pick = [];
         PRI.forEach(k => { const c = plain.find(x => x.getAttribute('data-ml') === k); if (c && pick.length < NSUM && !pick.includes(c)) pick.push(c); });
@@ -18205,11 +18477,16 @@ async function fcDoReopen() {
   function omsMSumW(t) {
     const rows = [...t.querySelectorAll('tr.m-fold')];
     if (!rows.length) return;
-    const w = [0, 0, 0];
-    rows.forEach(r => { for (let k = 1; k <= 3; k++) { const c = r.querySelector('td.m-s' + k); if (c) w[k - 1] = Math.max(w[k - 1], omsMTextW(c)); } });
+    const w = [[], [], []], fsz = [16, 16, 16], sp = [false, false, false], mw = [0, 0, 0];
+    rows.forEach(r => { for (let k = 1; k <= 3; k++) { const c = r.querySelector('td.m-s' + k); if (c) { const x = omsMTextW(c); w[k - 1].push(x); fsz[k - 1] = parseFloat(getComputedStyle(c).fontSize) || 16; if (x > mw[k - 1]) { mw[k - 1] = x; sp[k - 1] = /\s/.test((c.textContent || '').trim()); } } } });
     for (let k = 1; k <= 3; k++) {
-      if (!w[k - 1]) continue;
-      const v = Math.ceil(w[k - 1] + 10) + 'px';
+      const a = w[k - 1].filter(x => x > 0).sort((x, y) => x - y);
+      if (!a.length) continue;
+      // v341-8：最長的比大部分人（第 90 百分位）長 1.5 倍以上、而且中間有空格（可以在空格換行，例：越南名字）＝特別長的個案，
+      //         欄寬改照大部分人再多一個字，個案在空格處換行；否則照最長的（工號沒有空格，不能斷開）。
+      //         真資料：一位越南同仁長名字把姓名欄撐到 141px，異動類型被擠成一字一行；工號 10～11 碼的 7 人不能被斷成兩行。
+      const p90 = a[Math.floor(0.9 * (a.length - 1))], mx = a[a.length - 1];
+      const v = Math.ceil((mx > p90 * 1.5 && sp[k - 1] ? Math.max(p90 * 1.15, p90 + fsz[k - 1]) : mx) + 10) + 'px';
       if (t.style.getPropertyValue('--ms' + k) !== v) t.style.setProperty('--ms' + k, v);
     }
   }
