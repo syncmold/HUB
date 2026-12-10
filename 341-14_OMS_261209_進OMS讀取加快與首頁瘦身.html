@@ -9398,17 +9398,20 @@ async function imOpenCompare() {
   imState = { code, file: activeBatchFile || '', rows, cols, news, changes, gones, same, dupIds, postedSkip, lastRun: null, lastErr: '', busy: false, done: null };
   imShow();
   imRender();
+  const S = imState;   // v341-14（261210 實測抓到）：記住是哪一個比對；讀回來時已經關掉或換成別的就丟掉
   try {
     const lr = await sbSelect('oms_import_runs', 'select=created_at,operator,excel_count&factory_code=eq.' + encodeURIComponent(code) + '&order=created_at.desc&limit=1');
-    imState.lastRun = (lr && lr[0]) || false;
+    if (imState !== S) return;
+    S.lastRun = (lr && lr[0]) || false;
   } catch (e) {
-    imState.lastRun = null;
+    if (imState !== S) return;
+    S.lastRun = null;
     const m = ((e && e.message) || String(e));
-    imState.lastErr = /PGRST205|404|does not exist|Could not find the table/i.test(m)
+    S.lastErr = /PGRST205|404|does not exist|Could not find the table/i.test(m)
       ? '（轉入紀錄表還沒建立：這次轉入照常，只是不會留轉入紀錄）'
       : '（轉入紀錄讀不到：' + m.slice(0, 80) + '）';
   }
-  if (imState && !imState.busy) imRender();
+  if (imState === S && !S.busy) imRender();
 }
 
 function imShow() {
@@ -9735,7 +9738,7 @@ async function imApply() {
 async function imOpenRuns() {
   if (!currentFactory) return;
   const code = currentFactory.code;
-  imState = { runsMode: true };
+  const S = imState = { runsMode: true };   // v341-14（261210）：讀回來時這個視窗已經關掉或換成別的就不畫
   imShow();
   const ov = document.getElementById('imOverlay');
   const head = '<div style="background:#1F3864;color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;">'
@@ -9745,6 +9748,7 @@ async function imOpenRuns() {
   let rows = null, err = '';
   try { rows = await sbSelectAll('oms_import_runs', 'select=*&factory_code=eq.' + encodeURIComponent(code) + '&order=created_at.desc'); }
   catch (e) { const m = String(e.message || e); err = /PGRST205|404|does not exist|Could not find the table/i.test(m) ? '轉入紀錄表還沒建立' : m.slice(0, 160); }
+  if (imState !== S) return;
   const th = 'background:#F6F8FC;color:#1F3864;font-weight:700;font-size:12.5px;padding:7px 8px;text-align:left;border-bottom:1px solid #E6ECF4;white-space:nowrap;';
   const td = 'padding:6px 8px;border-bottom:1px solid #EDF1F7;white-space:nowrap;vertical-align:top;';
   let b = '<div style="background:#fff;border:1px solid #D6DEEA;border-radius:10px;padding:14px 16px;">'
