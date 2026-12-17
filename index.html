@@ -5629,7 +5629,7 @@
       <h3>七、其他要知道的</h3>
       <table>
         <tr><th>情況</th><th>系統怎麼處理</th></tr>
-        <tr><td class="k">用 Excel 轉入名單</td><td>不收派駐相關的欄位（派駐只能在編輯視窗設定）。檔案裡有派進來的人：不新增、不覆蓋，列在「派駐人員，略過」。</td></tr>
+        <tr><td class="k">用 Excel 轉入名單</td><td>不收派駐欄位（只在編輯視窗設定）。派進來、兼管的人（含對照工號）：不新增不覆蓋，列在「派駐、兼管人員，略過」。</td></tr>
         <tr><td class="k">EAM 資產保管人</td><td>派駐的人在派駐廠區、所屬廠區都可以當保管人。兼管的廠區不行。</td></tr>
         <tr><td class="k">所屬廠區和派駐廠區選成同一個</td><td>不能存檔</td></tr>
         <tr><td class="k">派駐到已撤銷的廠區</td><td>不能存檔</td></tr>
@@ -6378,7 +6378,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V341-17';
+const APP_VER = 'V341-18';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
@@ -6887,7 +6887,23 @@ function omsVisitorsOf(code) {
 // 所屬這個廠、但派駐在外的在職人數（不計入這個廠）；派駐進來的在職人數（計入這個廠）
 function omsPostedOutCount(code) { return (employees[code] || []).filter(e => e.postingFactory && omsIsActive(e)).length; }
 function omsPostedInCount(code) { return omsVisitorsOf(code).filter(v => v.kind === 'in' && omsIsActive(v.emp)).length; }
-function omsVisitorIdSet(code) { return new Set(omsVisitorsOf(code).map(v => String(v.emp.empId || '').trim().toUpperCase())); }
+function omsVisitorIdSet(code) { return new Set(Object.keys(omsVisitorIdMap(code))); }
+// v341-18：派駐進來、兼管這個廠的人＝{ 大寫工號: { v, cross } }。他的「對照工號」（他在這個廠用的另一個工號）也算他；
+//   起因：一人兩廠（缺在甲廠、兼管乙廠），乙廠原始名單用乙廠工號，匯入時對不到 → 乙廠那筆被改回在職、人數算兩次。
+//   對照工號跟另一位派駐、兼管進來的人的工號一樣時，以工號為準。對照工號就是本廠某筆的工號時，那一列也略過、寫進匯入紀錄
+//   （存檔時對照工號填到另一筆在職的工號，畫面本來就會提醒要把那筆改轉調）。
+function omsVisitorIdMap(code) {
+  const m = {}, vs = omsVisitorsOf(code);
+  vs.forEach(v => { const k = String(v.emp.empId || '').trim().toUpperCase(); if (k) m[k] = { v: v, cross: false }; });
+  vs.forEach(v => { const k = String(v.emp.crossEmpId || '').trim().toUpperCase(); if (k && !m[k]) m[k] = { v: v, cross: true }; });
+  return m;
+}
+// v341-18：略過清單上的一筆怎麼寫：對照工號對到的寫「1100659＝GT 某工號 姓名 的對照工號」
+function omsVisitorSkipLabel(code, r) {
+  const k = String(r.empId || '').trim().toUpperCase(), x = omsVisitorIdMap(code)[k];
+  if (!x || !x.cross) return r.empId;
+  return r.empId + '（＝' + x.v.code + ' ' + (x.v.emp.empId || '') + ' 的對照工號）';
+}
 // v330：兼管歷程、紀事、某個兼管廠現在這一段的開始日
 function omsConcurrentHistoryOf(empId) {
   const id = String(empId || '').trim();
@@ -9057,7 +9073,8 @@ function omsDupFind(code, rows) {
     if (nn) (sysByName[nn] = sysByName[nn] || []).push({ e: e, fc: fc });
   }));
   const byNid = {};
-  rows.forEach((r, i) => { const k = omsDupNid(r.empId); if (k) (byNid[k] = byNid[k] || []).push(i); });
+  const _vis = omsVisitorIdSet(code);   // v341-18：派駐進來、兼管這個廠的人（含對照工號）匯入時會略過 → 不檢查
+  rows.forEach((r, i) => { const k = omsDupNid(r.empId); if (k && !_vis.has(String(r.empId || '').trim().toUpperCase())) (byNid[k] = byNid[k] || []).push(i); });
   const nids = Object.keys(byNid);
   // ①
   const dupId = nids.filter(k => byNid[k].length > 1).map(k => ({ nid: k, idx: byNid[k], pick: byNid[k][byNid[k].length - 1] }));
@@ -9259,7 +9276,7 @@ async function doBatchImport() {
   batchLogMsg('開始匯入 · ' + code + ' · ' + data.length + ' 筆...');
   if (omsDupNote.length) { batchLogMsg('匯入前重複檢查（你的選擇）：', 'log-warn'); omsDupNote.forEach(l => batchLogMsg('   • ' + l, 'log-warn')); omsDupNote = []; }   // v341-17
   if (activeBatchBirthWarn.length) batchLogMsg('⚠ 出生年月看不懂 ' + activeBatchBirthWarn.length + ' 筆，不帶入（原有的保留）：' + activeBatchBirthWarn.join('、'), 'log-warn');   // v337
-  if (postedSkip.length) batchLogMsg('派駐人員，略過 ' + postedSkip.length + ' 筆（' + postedSkip.slice(0, 20).map(r => r.empId).join('、') + (postedSkip.length > 20 ? '…' : '') + '）：他們的資料由所屬廠區維護，這裡不新增、不覆蓋', 'log-warn');
+  if (postedSkip.length) batchLogMsg('派駐、兼管人員，略過 ' + postedSkip.length + ' 筆（' + postedSkip.slice(0, 20).map(r => omsVisitorSkipLabel(code, r)).join('、') + (postedSkip.length > 20 ? '…' : '') + '）：他們的資料由所屬廠區維護，這裡不新增、不覆蓋', 'log-warn');
   if (postedElse.length) batchLogMsg('在別廠而且正在派駐，略過 ' + postedElse.length + ' 筆（' + postedElse.slice(0, 20).map(r => r.empId).join('、') + (postedElse.length > 20 ? '…' : '') + '）：派駐中的人不能用匯入改所屬廠區，請先結束派駐', 'log-warn');   // v341-11
   if (activeBatchDateWarn.length) batchLogMsg('⚠ 到職日／離職日看不懂 ' + activeBatchDateWarn.length + ' 筆，不帶入（原有的保留）：' + activeBatchDateWarn.join('、'), 'log-warn');   // v341-11
 
@@ -9564,9 +9581,9 @@ function imRender() {
      + sum('#F3F5F9', '#4B5A70', S.same, '沒有變化') + '</div></div>';
   // v328：派駐人員，略過
   if (S.postedSkip && S.postedSkip.length) {
-    h += '<div style="' + card + '"><div style="font-weight:700;color:#1b4f9c;margin-bottom:6px;">派駐人員，略過 ' + S.postedSkip.length + ' 人</div>'
-       + '<div style="font-size:12px;color:#6B7A90;line-height:1.7;">這些人是其他廠區派駐過來、或兼管這個廠區的同仁，資料由所屬廠區維護。這次轉入不新增、不覆蓋他們。</div>'
-       + '<div style="font-size:12.5px;margin-top:6px;line-height:1.9;">' + S.postedSkip.map(r => imEsc(r.empId) + ' ' + imEsc(r.name || '')).join('、') + '</div></div>';
+    h += '<div style="' + card + '"><div style="font-weight:700;color:#1b4f9c;margin-bottom:6px;">派駐、兼管人員，略過 ' + S.postedSkip.length + ' 人</div>'
+       + '<div style="font-size:12px;color:#6B7A90;line-height:1.7;">這些人是其他廠區派駐過來、或兼管這個廠區的同仁，資料由所屬廠區維護，不算這個廠的人數。這次轉入不新增、不覆蓋他們。Excel 用的是他在這個廠的工號（對照工號）也一樣。</div>'
+       + '<div style="font-size:12.5px;margin-top:6px;line-height:1.9;">' + S.postedSkip.map(r => imEsc(omsVisitorSkipLabel(S.code, r)) + ' ' + imEsc(r.name || '')).join('、') + '</div></div>';
   }
   // 新進
   if (S.news.length) {
