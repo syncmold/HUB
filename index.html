@@ -6378,7 +6378,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V341-16';
+const APP_VER = 'V341-17';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
@@ -9038,6 +9038,171 @@ function omsMergeMoveIn(imp, existing, code) {
   out.factory = f ? f.code + ' - ' + f.name : code;
   return out;
 }
+// ===== v341-17 匯入前重複檢查（使用者 261217「名單匯入時，如果有工號重覆 名字重覆，在匯入時，出現提示跟選項」，示意定案「照示意做」）=====
+//   ① Excel 裡同一個工號出現兩次以上（不分大小寫、不算空白）→ 選用哪一列，或都不匯入。預設＝後面那列（原本追加模式就是後面蓋前面）
+//   ② Excel 的工號跟系統裡的人只差大小寫或空白 → 資料庫工號一字不差才算同一個，不處理會多建一個人。預設＝照系統寫法更新那個人；或這筆不匯入
+//   ③ 新的人（系統沒有這個工號）跟系統裡或 Excel 裡別人同名、工號不同 → 預設＝不同人照常匯入；或同一個人這筆不匯入
+//      已經在系統的人只是更新資料，同名不再問（越南同名多，整份重匯每次都跳會很煩）
+//   比對範圍＝這個分頁讀得到的所有廠區（集團系統管理員、集團 HR 是全集團；廠區 HR 只讀得到自己的廠）。
+let omsDupState = null;
+function omsDupNid(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase(); }
+function omsDupNname(s) { return String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function omsDupFind(code, rows) {
+  const sysById = {}, sysByName = {};
+  Object.keys(employees).forEach(fc => (employees[fc] || []).forEach(e => {
+    if (!e || !e.empId) return;
+    const k = omsDupNid(e.empId);
+    if (!sysById[k]) sysById[k] = { e: e, fc: fc };
+    const nn = omsDupNname(e.name);
+    if (nn) (sysByName[nn] = sysByName[nn] || []).push({ e: e, fc: fc });
+  }));
+  const byNid = {};
+  rows.forEach((r, i) => { const k = omsDupNid(r.empId); if (k) (byNid[k] = byNid[k] || []).push(i); });
+  const nids = Object.keys(byNid);
+  // ①
+  const dupId = nids.filter(k => byNid[k].length > 1).map(k => ({ nid: k, idx: byNid[k], pick: byNid[k][byNid[k].length - 1] }));
+  // ②
+  const caseId = [];
+  nids.forEach(k => {
+    const sy = sysById[k]; if (!sy) return;
+    const bad = [...new Set(byNid[k].map(i => String(rows[i].empId)))].filter(x => x !== sy.e.empId);
+    if (bad.length) caseId.push({ nid: k, raws: bad, sys: sy, pick: 'fix' });
+  });
+  // ③（每個工號用最後一列的姓名）
+  const nameMap = {};
+  nids.forEach(k => { const nn = omsDupNname(rows[byNid[k][byNid[k].length - 1]].name); if (nn) (nameMap[nn] = nameMap[nn] || []).push(k); });
+  const sameName = [];
+  Object.keys(nameMap).forEach(nn => {
+    const xs = nameMap[nn];
+    const ss = (sysByName[nn] || []).filter(o => xs.indexOf(omsDupNid(o.e.empId)) < 0);
+    const newOnes = xs.filter(k => !sysById[k]);
+    if (!newOnes.length || xs.length + ss.length < 2) return;
+    sameName.push({ xs: xs, ss: ss, newOnes: newOnes, picks: newOnes.map(() => 'import') });
+  });
+  return { code: code, rows: rows, byNid: byNid, sysById: sysById, dupId: dupId, caseId: caseId, sameName: sameName, n: dupId.length + caseId.length + sameName.length };
+}
+function omsDupShow(chk) {
+  omsDupState = chk;
+  let ov = document.getElementById('dupOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'dupOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#F3F6FB;overflow:auto;font-size:13px;color:#1d2a3a;';
+    document.body.appendChild(ov);
+  }
+  ov.style.display = 'block';
+  omsDupRender();
+}
+function omsDupClose() {
+  const ov = document.getElementById('dupOverlay');
+  if (ov) ov.style.display = 'none';
+  omsDupState = null;
+}
+function omsDupPick(t, gi, j, v) {
+  const S = omsDupState; if (!S) return;
+  if (t === 1) S.dupId[gi].pick = v;
+  else if (t === 2) S.caseId[gi].pick = v;
+  else if (t === 3) S.sameName[gi].picks[j] = v;
+}
+function omsDupAllImport() {
+  const S = omsDupState; if (!S) return;
+  S.sameName.forEach(g => { g.picks = g.picks.map(() => 'import'); });
+  omsDupRender();
+}
+function omsDupRender() {
+  const ov = document.getElementById('dupOverlay');
+  const S = omsDupState;
+  if (!ov || !S) return;
+  const E = imEsc;
+  const card = 'background:#fff;border:1px solid #D6DEEA;border-radius:10px;padding:14px 16px;margin-bottom:14px;';
+  const th = 'background:#F6F8FC;color:#1F3864;font-weight:700;font-size:12.5px;padding:7px 8px;text-align:left;border-bottom:1px solid #E6ECF4;white-space:nowrap;';
+  const td = 'padding:6px 8px;border-bottom:1px solid #EDF1F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;';
+  const W = ['13%', '13%', '19%', '7%', '17%', '9%', '12%', '10%'];
+  const H = ['工號', '來源', '姓名', '廠區', '部門', '出生年月', '到職日', '狀態'];
+  const xr = i => { const r = S.rows[i]; return [r.empId, 'Excel 第 ' + r._row + ' 列', r.name, S.code, r.department, r.birth, fmtDate(r.joinDate), r.status]; };
+  const sr = o => [o.e.empId, '系統', o.e.name, o.fc, o.e.department, birthToYM(o.e.birth), fmtDate(o.e.joinDate), o.e.status || '在職'];
+  const tbl = list => '<div class="dup-hint">← 表格比較寬，可以左右拖曳看完整 →</div><div class="dup-tw"><table style="width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:12.5px;">'
+    + '<colgroup>' + W.map(w => '<col style="width:' + w + '">').join('') + '</colgroup>'
+    + '<tr>' + H.map(h => '<th style="' + th + '">' + h + '</th>').join('') + '</tr>'
+    + list.map(c => '<tr>' + c.map(v => '<td style="' + td + '" title="' + E(v || '') + '">' + E(v || '-') + '</td>').join('') + '</tr>').join('') + '</table></div>';
+  const rad = (name, v, cur, label, t, gi, j) => '<label style="display:inline-flex;align-items:center;gap:5px;margin-right:18px;cursor:pointer;white-space:nowrap;">'
+    + '<input type="radio" name="' + name + '"' + (String(cur) === String(v) ? ' checked' : '') + ' onchange="omsDupPick(' + t + ',' + gi + ',' + j + ',' + (typeof v === 'number' ? v : '\'' + v + '\'') + ')">' + label + '</label>';
+  const opt = h => '<div style="margin:8px 0 2px 4px;font-size:12.5px;line-height:2;">' + h + '</div>';
+  const grp = h => '<div style="border:1px solid #E6ECF4;border-radius:8px;padding:8px 10px;margin-top:10px;">' + h + '</div>';
+  const sec = (title, desc, body) => '<div style="' + card + '"><div style="font-weight:700;color:#1F3864;font-size:14px;">' + title + '</div>'
+    + '<div style="font-size:12px;color:#6B7A90;margin-top:4px;">' + desc + '</div>' + body + '</div>';
+  let h = '<style>.dup-tw{overflow-x:auto;scrollbar-width:thin}.dup-hint{display:none;font-size:12px;color:#2B5BA8;margin:0 0 4px}'
+    + '@media (max-width:820px){.dup-hint{display:block}#dupOverlay label,#dupOverlay button{min-height:44px}}</style>';
+  h += '<div style="background:#1F3864;color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2;flex-wrap:wrap;">'
+     + '<button onclick="omsDupClose()" style="background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer;">← 返回</button>'
+     + '<span style="font-size:18px;letter-spacing:3px;font-weight:700;">匯入前重複檢查</span>'
+     + '<span style="font-size:12px;opacity:.85;">' + E(imFacLabel(S.code)) + '</span></div>';
+  h += '<div style="max-width:1180px;margin:16px auto;padding:0 16px;">';
+  h += '<div style="' + card + '">📄 ' + E(activeBatchFile || 'Excel') + '　·　共 ' + S.rows.length + ' 筆　·　有疑問 ' + S.n + ' 組'
+     + '<div style="font-size:12px;color:#6B7A90;margin-top:6px;line-height:1.7;">每一組選好處理方式，再按最下面「依上面的選擇開始匯入」。還沒寫進資料庫；按「取消」什麼都不會改。</div></div>';
+  if (S.dupId.length) {
+    h += sec('① Excel 裡同一個工號出現兩次以上（' + S.dupId.length + ' 組）', '同一個工號只能是一個人，要選用哪一列。',
+      S.dupId.map((g, gi) => grp(tbl(g.idx.map(xr))
+        + opt(g.idx.map((i, n) => rad('dup1_' + gi, i, g.pick, '用第 ' + S.rows[i]._row + ' 列' + (n === g.idx.length - 1 ? '（後面那列）' : ''), 1, gi, 0)).join('')
+          + rad('dup1_' + gi, 'none', g.pick, '都不匯入', 1, gi, 0)))).join(''));
+  }
+  if (S.caseId.length) {
+    h += sec('② 工號跟系統裡的人只差大小寫或空白（' + S.caseId.length + ' 組）', '不處理的話會被當成另一個新的人，多建一筆。',
+      S.caseId.map((g, gi) => grp(tbl(S.byNid[g.nid].map(xr).concat([sr(g.sys)]))
+        + opt(rad('dup2_' + gi, 'fix', g.pick, '同一個人，用系統的工號寫法（' + E(g.sys.e.empId) + '）更新', 2, gi, 0)
+          + rad('dup2_' + gi, 'skip', g.pick, '這筆不匯入', 2, gi, 0)))).join(''));
+  }
+  if (S.sameName.length) {
+    h += sec('③ 同名不同工號（' + S.sameName.length + ' 組）', '新的人跟系統裡或 Excel 裡別人同名。同名很常見，多半是不同人；把出生年月、到職日並排給你判斷。已經在系統裡的人只是更新資料，不會列在這裡要你選。'
+      + '<div style="margin-top:8px;"><button class="btn btn-ghost" onclick="omsDupAllImport()" style="font-size:12.5px;">全部都是不同人，照常匯入（' + S.sameName.length + ' 組）</button></div>',
+      S.sameName.map((g, gi) => {
+        const rowsX = g.xs.map(k => xr(S.byNid[k][S.byNid[k].length - 1]));
+        const many = g.newOnes.length > 1;
+        return grp(tbl(rowsX.concat(g.ss.map(sr)))
+          + g.newOnes.map((k, j) => { const id = S.rows[S.byNid[k][S.byNid[k].length - 1]].empId; const pre = many ? E(id) + '：' : '';
+              return opt(rad('dup3_' + gi + '_' + j, 'import', g.picks[j], pre + '不同人，照常匯入', 3, gi, j) + rad('dup3_' + gi + '_' + j, 'skip', g.picks[j], pre + '同一個人，這筆不匯入', 3, gi, j)); }).join(''));
+      }).join(''));
+  }
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 30px;">'
+     + '<button class="btn btn-primary" onclick="omsDupConfirm()" style="width:100%;">依上面的選擇開始匯入</button>'
+     + '<button class="btn btn-ghost" onclick="omsDupClose()" style="width:100%;">取消，回去改 Excel</button></div>';
+  h += '</div>';
+  ov.innerHTML = h;
+}
+function omsDupConfirm() {
+  const S = omsDupState; if (!S) return;
+  const drop = new Set(), fixId = {}, note = [];
+  S.dupId.forEach(g => {
+    g.idx.forEach(i => { if (g.pick === 'none' || i !== g.pick) drop.add(i); });
+    note.push('工號重複 ' + S.rows[g.idx[0]].empId + '：' + (g.pick === 'none' ? '都不匯入' : '用 Excel 第 ' + S.rows[g.pick]._row + ' 列'));
+  });
+  S.caseId.forEach(g => {
+    if (g.pick === 'skip') S.byNid[g.nid].forEach(i => drop.add(i)); else fixId[g.nid] = g.sys.e.empId;
+    note.push('工號寫法 ' + g.raws.join('、') + '：' + (g.pick === 'skip' ? '不匯入' : '照系統寫成 ' + g.sys.e.empId));
+  });
+  S.sameName.forEach(g => g.newOnes.forEach((k, j) => {
+    if (g.picks[j] === 'skip') S.byNid[k].forEach(i => drop.add(i));
+    const r = S.rows[S.byNid[k][S.byNid[k].length - 1]];
+    note.push('同名 ' + r.name + '（' + r.empId + '）：' + (g.picks[j] === 'skip' ? '同一個人，不匯入' : '不同人，照常匯入'));
+  }));
+  const out = [];
+  S.rows.forEach((r, i) => {
+    if (drop.has(i)) return;
+    const o = Object.assign({}, r);
+    const k = omsDupNid(r.empId);
+    if (fixId[k]) o.empId = fixId[k];
+    delete o._row;
+    out.push(o);
+  });
+  omsDupClose();
+  if (!out.length) { showToast('照你的選擇，這份 Excel 沒有要匯入的人', 'error'); return; }
+  activeBatchData = out; activeBatchDupOk = out; omsDupNote = note;
+  const bt = document.getElementById('batchTotal'); if (bt) bt.textContent = out.length;
+  if (((document.querySelector('input[name="importMode"]:checked') || {}).value || 'upsert') === 'compare')
+    showToast('重複檢查已照你的選擇處理（' + note.length + ' 項），接著比對', 'info');
+  return doBatchImport();
+}
+
 async function doBatchImport() {
   if (!currentFactory || !activeBatchData) return;
   const code = currentFactory.code;
@@ -9051,6 +9216,13 @@ async function doBatchImport() {
       showToast(roleName + ' 沒有匯入員工權限，員工異動請洽人事', 'error');
       return;
     }
+  }
+  // v341-17：匯入前重複檢查（同一份資料只檢查一次；有疑問先跳視窗，選完再回來）
+  if (activeBatchDupOk !== activeBatchData) {
+    const _chk = omsDupFind(code, activeBatchData);
+    if (_chk.n) { omsDupShow(_chk); return; }
+    activeBatchData = activeBatchData.map(r => { const o = Object.assign({}, r); delete o._row; return o; });
+    activeBatchDupOk = activeBatchData; omsDupNote = [];
   }
   // v325：完整比對＝先開比對畫面，確認後才寫入
   if (((document.querySelector('input[name="importMode"]:checked') || {}).value || 'upsert') === 'compare') { imOpenCompare(); return; }
@@ -9085,6 +9257,7 @@ async function doBatchImport() {
   document.getElementById('batchImportBtn').disabled = true;
   document.getElementById('batchLog').textContent = '';
   batchLogMsg('開始匯入 · ' + code + ' · ' + data.length + ' 筆...');
+  if (omsDupNote.length) { batchLogMsg('匯入前重複檢查（你的選擇）：', 'log-warn'); omsDupNote.forEach(l => batchLogMsg('   • ' + l, 'log-warn')); omsDupNote = []; }   // v341-17
   if (activeBatchBirthWarn.length) batchLogMsg('⚠ 出生年月看不懂 ' + activeBatchBirthWarn.length + ' 筆，不帶入（原有的保留）：' + activeBatchBirthWarn.join('、'), 'log-warn');   // v337
   if (postedSkip.length) batchLogMsg('派駐人員，略過 ' + postedSkip.length + ' 筆（' + postedSkip.slice(0, 20).map(r => r.empId).join('、') + (postedSkip.length > 20 ? '…' : '') + '）：他們的資料由所屬廠區維護，這裡不新增、不覆蓋', 'log-warn');
   if (postedElse.length) batchLogMsg('在別廠而且正在派駐，略過 ' + postedElse.length + ' 筆（' + postedElse.slice(0, 20).map(r => r.empId).join('、') + (postedElse.length > 20 ? '…' : '') + '）：派駐中的人不能用匯入改所屬廠區，請先結束派駐', 'log-warn');   // v341-11
@@ -9096,16 +9269,7 @@ async function doBatchImport() {
   let imported = 0;
   let sbWriteOk = false;   // v333：寫入成功才查資產件數
 
-  // v282：追加模式的「疑似重複」偵測——姓名與現有員工相同但工號不同(可能同名不同人)，事後提示、不擋
-  const suspectDup = [];
-  {
-    const nameIndex = {};
-    (employees[code] || []).forEach(e => { if (e.name) (nameIndex[e.name] = nameIndex[e.name] || []).push(e.empId); });
-    data.forEach(imp => {
-      const ids = nameIndex[imp.name];
-      if (ids && ids.length && !ids.includes(imp.empId)) suspectDup.push({ name: imp.name, impId: imp.empId, exist: ids.join('、') });
-    });
-  }
+  const suspectDup = [];   // v341-17：同名改成匯入前檢查（omsDupFind，比全集團、先給選項），這裡不再事後提示
 
   for (let i = 0; i < data.length; i++) {
     // v282：以工號去重——已存在就取代(更新)、不再重複 push；沒有才新增
@@ -9248,6 +9412,8 @@ let activeBatchCols = [];        // 這次 Excel 有的欄位（parseExcelBinary
 let activeBatchBirthWarn = [];   // v337：這次 Excel 出生年月看不懂、沒帶入的（工號「原字」）
 let activeBatchDateWarn = [];    // v341-11：這次 Excel 到職日／離職日看不懂、沒帶入的（工號 欄名「原字」）
 let activeBatchFile = '';
+let activeBatchDupOk = null;   // v341-17：已經做過重複檢查的那一份資料（同一份不再問）
+let omsDupNote = [];           // v341-17：這次重複檢查的選擇，寫進匯入紀錄
 let imState = null;
 const IM_LABEL = { company: '公司', name: '姓名', supervisor: '直屬主管工號', engName: '英文名', joinDate: '到職日',
   department: '部門', mail: 'Email', title: '職稱', level: '職等', status: '狀態', category: '人員分類',
@@ -10240,6 +10406,7 @@ function parseExcelBinary(buffer, fileName) {
     if (!get(row,idx.remark)) _auto.remark = 1;
     parsed.push({
       _auto,
+      _row: (_rng ? _rng.s.r : 0) + i + 1,   // v341-17：Excel 第幾列（重複檢查用，檢查完拿掉）
       company: _impGroup, factory: get(row,idx.factory),   // v335：公司＝匯入廠區的事業群，不讀 Excel 公司欄
       name, empId,
       supervisor: get(row,idx.supervisor), engName: get(row,idx.engName),
