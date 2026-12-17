@@ -6378,7 +6378,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V341-15';
+const APP_VER = 'V341-16';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
@@ -8071,7 +8071,7 @@ function refreshEmpTable(code) {
       '<span class="sort-arrow" style="margin-left:4px;font-size:9px;color:rgba(0,0,0,0.3);">' +
         (empSortKey === c.key ? (empSortDir === 1 ? '▲' : '▼') : '⇅') +
       '</span>' +
-      '<span class="col-resizer" data-idx="' + i + '" onmousedown="startColResize(event,' + i + ')"></span>' +
+      '<span class="col-resizer" data-idx="' + i + '" onmousedown="startColResize(event,' + i + ')" onclick="event.stopPropagation()"></span>' +   // v341-16：放開時不要順便排序
       '</th>';
   }).join('') + '<th class="col-actions" style="width:88px;">操作</th>' +
     '<th class="col-filler" style="width:auto;padding:0;"></th>';   // v299-4：吸收多餘寬度的空白欄
@@ -17213,79 +17213,9 @@ function drawRadar(factories, allEmp, size=200) {
   </div>
 </div>
 
-<script>
-// v243: 表頭凍結 - 捲動時複製表頭固定在頂端
-(function() {
-  let fixedEl = null;
-  function setupFixedHeader() {
-    const wrapper = document.querySelector('.emp-table-wrapper');
-    const table = document.querySelector('.emp-table');
-    if (!wrapper || !table) return;
-    const thead = table.querySelector('thead');
-    if (!thead) return;
-
-    // 移除舊的固定表頭
-    if (fixedEl) fixedEl.remove();
-
-    // 建立固定表頭容器
-    fixedEl = document.createElement('div');
-    fixedEl.className = 'emp-table-fixed-header';
-    wrapper.style.position = 'relative';
-    wrapper.insertBefore(fixedEl, wrapper.firstChild);
-
-    function syncHeader() {
-      const thCells = thead.querySelectorAll('th');
-      if (!thCells.length) return;
-      // 複製 thead
-      const cloneTable = document.createElement('table');
-      const cloneThead = thead.cloneNode(true);
-      // 同步寬度
-      const origThs = thead.querySelectorAll('th');
-      const cloneThs = cloneThead.querySelectorAll('th');
-      origThs.forEach((th, i) => {
-        if (cloneThs[i]) {
-          cloneThs[i].style.width = th.offsetWidth + 'px';
-          cloneThs[i].style.minWidth = th.offsetWidth + 'px';
-          cloneThs[i].style.maxWidth = th.offsetWidth + 'px';
-        }
-      });
-      cloneTable.appendChild(cloneThead);
-      fixedEl.innerHTML = '';
-      fixedEl.appendChild(cloneTable);
-    }
-
-    wrapper.addEventListener('scroll', function() {
-      if (wrapper.scrollTop > 30) {
-        syncHeader();
-        fixedEl.style.display = 'block';
-        // 同步水平捲動
-        fixedEl.scrollLeft = wrapper.scrollLeft;
-      } else {
-        fixedEl.style.display = 'none';
-      }
-    });
-  }
-
-  // 監聽表格更新（每次進入廠區頁面都重新設定）
-  const origRefreshEmpTable = window.refreshEmpTable;
-  if (origRefreshEmpTable) {
-    window.refreshEmpTable = function() {
-      origRefreshEmpTable.apply(this, arguments);
-      setTimeout(setupFixedHeader, 100);
-    };
-  }
-  // 初始設定
-  document.addEventListener('DOMContentLoaded', () => setTimeout(setupFixedHeader, 500));
-  // 頁面切換時重新設定
-  const origEnterFactory = window.enterFactory;
-  if (origEnterFactory) {
-    window.enterFactory = function() {
-      origEnterFactory.apply(this, arguments);
-      setTimeout(setupFixedHeader, 200);
-    };
-  }
-})();
-</script>
+<!-- v341-16：拿掉 v243「表頭凍結」（複製表頭）。複製品連 id="empTableHead" 一起複製、排在真的表頭前面，
+     名單捲動過以後勾欄位／排序，新表頭會寫進複製品、真的表頭不變＝表頭和資料錯位（使用者 261217 截圖）。
+     表頭固定在上方本來就靠 .emp-table thead th 的 position: sticky，不需要複製。 -->
 <script>
 // ============================================================
 // v315：廠區主檔改讀資料庫＋首頁事業群代號／調整順序＋廠區變動控制頁
