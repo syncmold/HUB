@@ -2205,6 +2205,12 @@
     color: rgba(255,255,255,0.78); font-family: 'Inter', sans-serif;
   }
   .synchub-video-item-date { margin-left: auto; flex-shrink: 0; font-size: calc(var(--u)*0.833); color: rgba(255,255,255,0.48); font-family: 'Inter', sans-serif; }
+  /* v341-19：每一列共用同一組欄位（標籤／標題／日期）→ 系統標籤一樣寬、標題上下對齊（使用者 261229）。
+     標籤寬＝清單裡最寬的那個，以後加新系統不用改。太舊的瀏覽器不認得 subgrid 就維持原本排法。 */
+  @supports (grid-template-columns: subgrid) {
+    .synchub-video-list { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: calc(var(--u)*0.7); align-content: start; }
+    .synchub-video-list .synchub-video-item { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  }
   @media (max-aspect-ratio: 142/100) {
     .synchub-page.promo .synchub-main { flex-direction: column; align-items: center; }
     .synchub-page.promo .synchub-video { width: calc(var(--u)*46); }
@@ -6378,7 +6384,7 @@
 // Supabase 設定（v230）
 // ============================================================
 // v293：畫面版號單一出處（出新版 SOP＝cp 檔 → 先改 APP_VER → 才改功能；注入三處＝分頁標題／大廳頂欄右上／登入頁頁腳，比照 QMS/MHR）
-const APP_VER = 'V341-18';
+const APP_VER = 'V341-19';
 // v339（261127）：Excel 轉入認得「SyncHub 系統權限申請表」的「人員主檔資料」分頁（使用者 261127 回報：分頁名稱認不出；8 人匯入變 10 筆）：
 //   ①選分頁：先找名稱含 員工清冊／人員清冊／員工名冊／人員主檔 的分頁，再找前 10 列有「姓名＋工號」標題列的分頁，都沒有才用第一個分頁
 //     （原本只認前三種名稱，申請表第一個分頁「申請單」是直式欄位，找不到標題列）；
